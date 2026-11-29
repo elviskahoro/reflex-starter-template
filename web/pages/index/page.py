@@ -7,8 +7,8 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import AsyncGenerator  # noqa: TC003  # runtime import: Reflex resolves handler annotations
 from datetime import datetime
-from typing import TYPE_CHECKING
 
 import reflex as rx
 
@@ -32,9 +32,6 @@ from web.components.ui.marker import marker
 from web.components.ui.message import message
 from web.components.ui.separator import separator
 from web.components.ui.tabs import tabs
-
-if TYPE_CHECKING:
-    from collections.abc import AsyncGenerator
 
 # (tool, arguments, result) rows replayed by the live "agent run" demo.
 _SCRIPT: tuple[tuple[str, str, str], ...] = (

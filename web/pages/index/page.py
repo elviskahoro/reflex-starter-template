@@ -7,7 +7,9 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncGenerator  # noqa: TC003  # runtime import: Reflex resolves handler annotations
+
+# Runtime import: Reflex resolves handler annotations, so not under TYPE_CHECKING.
+from collections.abc import AsyncGenerator  # noqa: TC003
 from datetime import datetime
 
 import reflex as rx

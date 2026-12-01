@@ -19,7 +19,9 @@ Reflex on a Modal Server with Sticky Sessions, run by Granian.
 
 from __future__ import annotations
 
+import ast
 import http
+import os
 import subprocess
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -51,7 +53,26 @@ APP_IGNORE = [
     "ci",
 ]
 
+
+def _reflex_app_name() -> str:
+    """Return ``app_name`` from rxconfig.py (parsed: reflex may not be installed)."""
+    tree = ast.parse((REPO_ROOT / "rxconfig.py").read_text())
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.keyword)
+            and node.arg == "app_name"
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+        ):
+            return node.value.value
+    msg = "rxconfig.py has no literal app_name"
+    raise RuntimeError(msg)
+
+
 APP_NAME = "reflex-starter-server"
+# Shared by both variants so they share one state Dict. Taken from rxconfig.py;
+# set REFLEX_STATE_DICT when deploying to override it.
+PROJECT_NAME = _reflex_app_name()
 
 # A session ends this many seconds after its last request. An open websocket
 # counts as a request in flight, so a visitor looking at the page keeps their
@@ -98,7 +119,10 @@ image = (
             "PYTHONUNBUFFERED": "1",
             # Visitor state is kept in this Modal Dict (see modal_state.py).
             # Unset to use memory.
-            "REFLEX_STATE_DICT": "reflex-state",
+            "REFLEX_STATE_DICT": os.environ.get(
+                "REFLEX_STATE_DICT",
+                f"{PROJECT_NAME}-state",
+            ),
             "REFLEX_STATE_DEBUG": "1",
         },
     )

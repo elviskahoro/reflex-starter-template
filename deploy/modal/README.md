@@ -3,7 +3,7 @@
 Two ways to run this app on [Modal](https://modal.com), next to the Railway setup
 (`Dockerfile`, `DEPLOYMENT.md`). Each deploys as its own Modal app and scales to zero.
 Both run Reflex under Granian with one worker, and keep visitor state in a Modal Dict
-(`REFLEX_STATE_DICT`, default `reflex-state`) so it survives a container replacement.
+(`REFLEX_STATE_DICT`, default `<app_name>-state` from `rxconfig.py`, i.e. `web-state`) so it survives a container replacement.
 
 Install the client once: `uv tool install "modal[api-proxy-support]"`, then `modal token new`.
 The Modal client is not an app dependency; do not add it to `pyproject.toml`.
@@ -31,7 +31,8 @@ modal deploy modal_app_proxy.py    # variant 4: server + proxy
   Variant 4: share the proxy address; it starts a new session and retries once.
 - Both read and write the same Dict, so a visitor's state follows them between variants.
 - No per-visitor state needed: either works; prefer variant 3 and drop `REFLEX_STATE_DICT`.
-- Two apps in one workspace must set different `REFLEX_STATE_DICT` names, or they share state.
+- Two apps in one workspace must not share a Dict: change `app_name` in `rxconfig.py`, or set
+  `REFLEX_STATE_DICT` when running `modal deploy`. Both variants of one project share the Dict on purpose.
 
 ## Constraints
 

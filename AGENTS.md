@@ -103,6 +103,22 @@ trunk check --all            # lint (run uv sync first: pyright/pyrefly use .ven
 Railway: `DEPLOYMENT.md`. Modal (two variants, with a decision guide and sandbox
 notes): `deploy/modal/README.md`. Read it before choosing or deploying a variant.
 
+## Modal credentials (agents)
+
+Modal tokens live in Infisical, not in the environment. Project: `$INFISICAL_PROJECT_ID_AI`,
+env `dev`, folder named after the repo owner (the owner's Modal workspace hosts the reference
+deployments; no custom domain). Other folders hold other workspaces' tokens, so do
+not use them. Never print the values:
+
+```bash
+export MODAL_TOKEN_ID="$(infisical secrets get MODAL_TOKEN_ID --token "$INFISICAL_TOKEN_AI" \
+  --projectId "$INFISICAL_PROJECT_ID_AI" --env dev --path /<repo-owner> --plain --silent)"
+export MODAL_TOKEN_SECRET="$(infisical secrets get MODAL_TOKEN_SECRET --token "$INFISICAL_TOKEN_AI" \
+  --projectId "$INFISICAL_PROJECT_ID_AI" --env dev --path /<repo-owner> --plain --silent)"
+```
+
+Then `uv run --with modal modal deploy deploy/modal/<variant>.py`.
+
 ## Conventions
 
 - Layers are `web.web` -> `web.pages.*` -> `web.components.*`, enforced by

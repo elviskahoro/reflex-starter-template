@@ -147,7 +147,7 @@ class ReflexServer:
         """Start Granian when the container starts."""
         # One worker on purpose: Reflex keeps per-visitor state in process memory
         # and only supports several workers with Redis.
-        subprocess.Popen(  # nosec B607 - granian is on PATH in the image
+        _ = subprocess.Popen(  # nosec B607 - granian is on PATH in the image
             [
                 "granian",
                 "--interface",
@@ -202,7 +202,11 @@ def front_door() -> ASGIApp:
     async def enter(request: Request) -> RedirectResponse:
         """Redirect the visitor to the Server with a live session token."""
         server = modal.Server.from_name(APP_NAME, "ReflexServer")
-        url = (await server.get_url.aio()).rstrip("/")
+        server_url = await server.get_url.aio()
+        if server_url is None:
+            msg = "The Server has no URL; is it deployed?"
+            raise RuntimeError(msg)
+        url = server_url.rstrip("/")
         token = request.cookies.get(SESSION_COOKIE)
         if token and not await session_is_alive(url, token):
             token = None

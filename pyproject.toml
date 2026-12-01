@@ -20,6 +20,7 @@ dev = [
   "tach==0.35.3",
   "nodejs-wheel>=24.19.0",
   "marimo==0.25.2",
+  "modal>=1.0",
 ]
 
 [tool.pytest.ini_options]

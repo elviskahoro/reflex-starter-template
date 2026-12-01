@@ -25,7 +25,7 @@ import asyncio
 import contextlib
 import http
 import logging
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import TYPE_CHECKING, Protocol
 
 import httpx
 from starlette.applications import Starlette
@@ -34,7 +34,7 @@ from starlette.routing import Route, WebSocketRoute
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable
+    from collections.abc import AsyncIterator, Awaitable, Callable
 
     from starlette.requests import Request
 
@@ -58,6 +58,24 @@ HOP_BY_HOP = {
     "host",
 }
 ALL_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]
+
+
+class UpstreamSocket(Protocol):
+    """The slice of a websocket client connection the relay uses."""
+
+    subprotocol: str | None
+
+    async def send(self, message: str | bytes) -> None:
+        """Send one frame."""
+        ...
+
+    async def close(self) -> None:
+        """Close the connection."""
+        ...
+
+    def __aiter__(self) -> AsyncIterator[str | bytes]:
+        """Iterate over received frames."""
+        ...
 
 
 class Sessions(Protocol):
@@ -135,7 +153,7 @@ def make_app(
     *,
     cookie_max_age: int = 3600,
     client: httpx.AsyncClient | None = None,
-    connect_ws: Callable[..., Awaitable[Any]] | None = None,
+    connect_ws: Callable[..., Awaitable[UpstreamSocket]] | None = None,
 ) -> Starlette:
     """Build the proxy as a Starlette app.
 
@@ -180,6 +198,9 @@ def make_app(
                 token = None
                 continue
             break
+        if token is None:  # pragma: no cover - attempt 1 always mints a session
+            msg = "no session token after retry"
+            raise RuntimeError(msg)
         response = Response(content=raw, status_code=reply.status_code)
         for name, value in downstream_headers(list(reply.headers.multi_items())):
             response.headers.append(name, value)
@@ -231,6 +252,8 @@ def make_app(
                 return
         if upstream is None:  # pragma: no cover - the loop always sets it or returns
             return
+        if token is None:  # pragma: no cover - the loop always sets a token
+            return
         accept_headers: list[tuple[bytes, bytes]] = []
         if minted or websocket.cookies.get(COOKIE) != token:
             cookie = Response()
@@ -268,7 +291,7 @@ def make_app(
             await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
         finally:
             for task in tasks:
-                task.cancel()
+                _ = task.cancel()
             await upstream.close()
             with contextlib.suppress(RuntimeError, WebSocketDisconnect):
                 await websocket.close()

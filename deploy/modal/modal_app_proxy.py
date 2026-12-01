@@ -163,7 +163,7 @@ class ReflexServer:
         """Start Granian when the container starts."""
         # One worker on purpose: Reflex keeps per-visitor state in process memory
         # and only supports several workers with Redis.
-        subprocess.Popen(  # nosec B607 - granian is on PATH in the image
+        _ = subprocess.Popen(  # nosec B607 - granian is on PATH in the image
             [
                 "granian",
                 "--interface",
@@ -207,7 +207,11 @@ def proxy() -> ASGIApp:
         async def server_url(self) -> str:
             """Return the Server's address, fetched once."""
             if self._url is None:
-                self._url = await self._server.get_url.aio()
+                url = await self._server.get_url.aio()
+                if url is None:
+                    msg = "The Server has no URL; is it deployed?"
+                    raise RuntimeError(msg)
+                self._url = url
             return self._url
 
         async def start(self) -> str:

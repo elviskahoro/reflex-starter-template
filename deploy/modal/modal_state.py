@@ -50,7 +50,7 @@ import logging
 import os
 import time
 from hashlib import md5
-from typing import TYPE_CHECKING, Any, Protocol, cast
+from typing import TYPE_CHECKING, Protocol, cast
 
 from reflex.istate.manager.disk import StateManagerDisk
 from reflex.state import BaseState
@@ -131,7 +131,7 @@ class MemoryKV:
     async def delete(self, key: str) -> None:
         """Remove one entry."""
         self.calls.append("delete")
-        self.entries.pop(key, None)
+        _ = self.entries.pop(key, None)
 
 
 def state_kv_from_env() -> StateKV | None:
@@ -167,7 +167,7 @@ class StateManagerModalDict(StateManagerDisk):
             raise ValueError(msg)
 
     @staticmethod
-    def _key(token: StateToken[Any]) -> str:
+    def _key(token: StateToken[TOKEN_TYPE]) -> str:
         """Return ``reflex-state/<client hash>/<state hash>``, as Reflex names files."""
         client = md5(token.ident.encode(), usedforsecurity=False).hexdigest()
         state = md5(str(token).encode(), usedforsecurity=False).hexdigest()

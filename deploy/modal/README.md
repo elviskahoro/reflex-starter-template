@@ -70,3 +70,13 @@ modal deploy modal_app_proxy.py    # variant 4: server + proxy
 
 `uv run pytest -q` runs `tests/test_modal_state.py`, `tests/test_frontend_files.py` and
 `tests/test_proxy_core.py` (pytest's `pythonpath` includes this folder).
+
+## Type checking
+
+pyrefly covers `deploy/modal` (see `pyrefly.toml`). pyright does not: its strict mode
+flags Modal's untyped decorators. The one `_state_manager` assignment keeps its inline ignore.
+
+## Hosting
+
+The template's reference deployments live in the `elviskahoro` Modal workspace, without a
+custom domain.

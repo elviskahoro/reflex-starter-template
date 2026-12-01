@@ -87,6 +87,14 @@ behavior documented in the RWX docs or `rwx --help`. Known open issue: the
 frontend's baked-in `localhost:8000` API URL is patched in the build step
 (undocumented workaround, WebSocket events unverified).
 
+## Roborev and Pullfrog (RWX)
+
+`.rwx/roborev.yml` (dispatch-only) and `.rwx/pullfrog.yml` (PR gate) are thin
+wrappers over the `elviskahoro/roborev` and `elviskahoro/pullfrog` packages.
+They read secret `AI_GATEWAY_API_KEY` and var `GATEWAY_MODELS` (ordered model
+waterfall) from the `code-review` RWX vault. Run roborev only via
+`rwx run .rwx/roborev.yml --wait`; never install roborev or pi locally.
+
 ## Build & Test
 
 ```bash

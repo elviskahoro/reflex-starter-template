@@ -78,5 +78,5 @@ flags Modal's untyped decorators. The one `_state_manager` assignment keeps its 
 
 ## Hosting
 
-The template's reference deployments live in the `elviskahoro` Modal workspace, without a
+The template's reference deployments live in the repo owner's Modal workspace, without a
 custom domain.

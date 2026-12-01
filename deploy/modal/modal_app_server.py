@@ -53,13 +53,18 @@ APP_IGNORE = [
     "ci",
 ]
 
+
 def _reflex_app_name() -> str:
-    """Return ``app_name`` from rxconfig.py (parsed, since reflex may not be installed)."""
+    """Return ``app_name`` from rxconfig.py (parsed: reflex may not be installed)."""
     tree = ast.parse((REPO_ROOT / "rxconfig.py").read_text())
     for node in ast.walk(tree):
-        if isinstance(node, ast.keyword) and node.arg == "app_name":
-            if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
-                return node.value.value
+        if (
+            isinstance(node, ast.keyword)
+            and node.arg == "app_name"
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+        ):
+            return node.value.value
     msg = "rxconfig.py has no literal app_name"
     raise RuntimeError(msg)
 

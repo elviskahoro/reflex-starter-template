@@ -1,0 +1,60 @@
+# Pullfrog review gate on RWX (no GitHub Actions, no hosted Pullfrog app).
+# The review logic lives in the elviskahoro/pullfrog package (rwx-packages/pullfrog).
+# On every same-repo PR to main, Pullfrog reviews the PR and returns a
+# structured verdict ({approve, summary}). The run fails unless approve is true,
+# and its status is "RWX: pullfrog-approval". Pullfrog posts nothing on the PR:
+# its findings are printed at the end of this run's log.
+# Required via: GitHub ruleset on main (required status check "RWX: pullfrog-approval").
+# Manual run (no status posted): rwx run .rwx/pullfrog.yml --init pr=123
+on:
+  github:
+    pull_request:
+      # Same-repo PRs only: a fork PR must not get the gateway key or a run
+      # whose prompt it controls.
+      if: ${{ event.github.pull_request.pull_request.base.ref == 'main' && event.github.pull_request.pull_request.head.repo.full_name == 'elviskahoro/reflex-starter-template' }}
+      init:
+        pr: ${{ event.github.pull_request.number }}
+        ref: ${{ event.git.sha }}
+      status-checks:
+        name: pullfrog-approval
+  cli:
+    init:
+      pr: ""
+      ref: main
+
+# capacity must be a literal number, so the code-review vault var
+# PULLFROG_POOL_CAPACITY picks between two pools: "5" selects the wide pool,
+# anything else (or unset) the default capacity-1 pool.
+concurrency-pools:
+  - id: reflex-starter-template/pullfrog-pr-${{ init.pr }}
+    if: ${{ vaults['code-review'].vars.PULLFROG_POOL_CAPACITY != '5' }}
+    capacity: 1
+    on-overflow: cancel-running
+  - id: reflex-starter-template/pullfrog-pr-${{ init.pr }}-wide
+    if: ${{ vaults['code-review'].vars.PULLFROG_POOL_CAPACITY == '5' }}
+    capacity: 5
+    on-overflow: cancel-running
+
+base:
+  image: ubuntu:24.04
+  config: rwx/base 1.2.0
+
+tasks:
+  - key: code
+    call: git/clone 2.4.1
+    cache: false
+    with:
+      repository: https://github.com/elviskahoro/reflex-starter-template.git
+      ref: ${{ init.ref }}
+      submodules: false
+      preserve-git-dir: true
+
+  - key: pullfrog
+    use: code
+    call: elviskahoro/pullfrog 2.0.1
+    with:
+      repository: elviskahoro/reflex-starter-template
+      pr: ${{ init.pr }}
+      gateway-models: ${{ vaults['code-review'].vars.GATEWAY_MODELS }}
+      gateway-api-key: ${{ vaults['code-review'].secrets.AI_GATEWAY_API_KEY }}
+      github-token: ${{ vaults['code-review'].github-apps.rwx-automation-elviskahoro.token }}

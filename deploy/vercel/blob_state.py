@@ -225,7 +225,7 @@ class VercelRuntimeCache:
     async def set(self, key: str, value: dict[str, Any], ttl: int) -> None:
         """Write an entry with a TTL and the flush tag."""
         await run_in_thread(
-            lambda: self._cache.set(key, value, {"ttl": ttl, "tags": [CACHE_TAG]})
+            lambda: self._cache.set(key, value, {"ttl": ttl, "tags": [CACHE_TAG]}),
         )
 
     async def delete(self, key: str) -> None:
@@ -347,7 +347,8 @@ class StateManagerVercelBlob(StateManagerDisk):
     _stale: dict[str, list[str]] = dataclasses.field(default_factory=dict, init=False)
     # client folder -> (monotonic time, snapshot); shared by the substate loads of one cold start.
     _snapshots: dict[str, tuple[float, Snapshot]] = dataclasses.field(
-        default_factory=dict, init=False
+        default_factory=dict,
+        init=False,
     )
     _last_purge: float = dataclasses.field(default=0.0, init=False)
     _cache_warned: bool = dataclasses.field(default=False, init=False)
@@ -494,11 +495,14 @@ class StateManagerVercelBlob(StateManagerDisk):
                 await self.cache.delete(key)
             except Exception:
                 self._cache_problem(
-                    "Runtime Cache delete failed; TTL will expire the entry"
+                    "Runtime Cache delete failed; TTL will expire the entry",
                 )
 
     async def _cache_record_save(
-        self, token: StateToken[Any], pathname: str, data: bytes
+        self,
+        token: StateToken[Any],
+        pathname: str,
+        data: bytes,
     ) -> None:
         """After Blob has the new version, fold it into the cached snapshot if one exists."""
         if self.cache is None:
@@ -517,7 +521,7 @@ class StateManagerVercelBlob(StateManagerDisk):
                 await self.cache.delete(key)
             except Exception:
                 self._cache_problem(
-                    "Runtime Cache delete failed; TTL will expire the entry"
+                    "Runtime Cache delete failed; TTL will expire the entry",
                 )
 
     # ---- Blob ----------------------------------------------------------------------------------
@@ -574,7 +578,8 @@ class StateManagerVercelBlob(StateManagerDisk):
             state = token.deserialize(data=entry[1])
         except Exception:
             logger.exception(
-                "Unreadable snapshot entry %s; reading Blob directly", entry[0]
+                "Unreadable snapshot entry %s; reading Blob directly",
+                entry[0],
             )
             return await run_in_thread(lambda: self._load_sync(token))
         if older := self._stale.pop(self._token_prefix(token), None):
@@ -584,7 +589,9 @@ class StateManagerVercelBlob(StateManagerDisk):
 
     @override
     async def set_state_for_substate(
-        self, token: StateToken[TOKEN_TYPE], substate: TOKEN_TYPE
+        self,
+        token: StateToken[TOKEN_TYPE],
+        substate: TOKEN_TYPE,
     ) -> None:
         """Save a changed (touched) substate, then recurse into its substates."""
         if token.get_and_reset_touched_state(substate):
@@ -592,7 +599,7 @@ class StateManagerVercelBlob(StateManagerDisk):
             if data:
                 substate_token = token.with_cls(type(substate))
                 pathname = await run_in_thread(
-                    lambda: self._save_sync(substate_token, data)
+                    lambda: self._save_sync(substate_token, data),
                 )
                 # Blob has it; now update (never replace) what the cache and memo hold.
                 self._snapshots.pop(self._client_prefix(substate_token), None)

@@ -174,7 +174,8 @@ def test_purge_is_throttled(tmp_path: Path) -> None:
 
 
 def test_store_selection_from_environment(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
     """Directory store, Vercel store, or None, chosen from the environment."""
     for name in (
@@ -252,7 +253,7 @@ def test_vercel_adapter_uses_the_sdk_privately_and_in_batches() -> None:
     assert store.get("reflex-state/x/1.pkl") == b"data"
     assert store.get("reflex-state/x/missing.pkl") is None
     assert [b.pathname for b in store.list("reflex-state/x/")] == [
-        "reflex-state/x/1.pkl"
+        "reflex-state/x/1.pkl",
     ]
 
     for i in range(2500):

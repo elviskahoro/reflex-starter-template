@@ -66,7 +66,8 @@ class BrokenCache(MemoryStateCache):
 
 
 def _manager(
-    store: CountingStore, cache: MemoryStateCache | None
+    store: CountingStore,
+    cache: MemoryStateCache | None,
 ) -> StateManagerVercelBlob:
     return StateManagerVercelBlob(store=store, cache=cache, _write_debounce_seconds=0)
 
@@ -102,7 +103,8 @@ def test_cold_load_from_cache_makes_no_blob_calls(tmp_path: Path) -> None:
         await first.close()
         store.ops.clear()
         second = _manager(
-            store, cache
+            store,
+            cache,
         )  # new instance: empty memory, shared cache and store
         count = await _count(second, _token())
         await second.close()
@@ -160,7 +162,8 @@ def test_snapshot_says_nothing_stored_without_asking_blob(tmp_path: Path) -> Non
     async def scenario() -> list[str]:
         first = _manager(store, cache)
         await _bump(
-            first, _token()
+            first,
+            _token(),
         )  # creates the snapshot; most substates stay unsaved
         await first.close()
         store.ops.clear()
@@ -299,7 +302,8 @@ def test_expired_entry_is_a_miss(tmp_path: Path) -> None:
 
 
 def test_oversized_snapshot_is_not_cached(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Runtime Cache drops items over 2 MB, so a big snapshot is skipped and the key cleared."""
     import blob_state
@@ -391,7 +395,8 @@ def test_unreachable_runtime_cache_raises_instead_of_pretending(
 
 
 def test_unreachable_runtime_cache_still_serves_state_from_blob(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """The manager treats an unreachable real cache as a miss: correct answers, from Blob."""
     from blob_state import VercelRuntimeCache
@@ -405,13 +410,17 @@ def test_unreachable_runtime_cache_still_serves_state_from_blob(
 
     async def scenario() -> int:
         first = StateManagerVercelBlob(
-            store=store, cache=VercelRuntimeCache(), _write_debounce_seconds=0
+            store=store,
+            cache=VercelRuntimeCache(),
+            _write_debounce_seconds=0,
         )
         await _bump(first, _token())
         await _bump(first, _token())
         await first.close()
         second = StateManagerVercelBlob(
-            store=store, cache=VercelRuntimeCache(), _write_debounce_seconds=0
+            store=store,
+            cache=VercelRuntimeCache(),
+            _write_debounce_seconds=0,
         )
         count = await _count(second, _token())
         await second.close()

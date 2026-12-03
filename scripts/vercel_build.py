@@ -34,7 +34,7 @@ def main() -> None:
     shutil.rmtree(dist, ignore_errors=True)
     shutil.copytree(ROOT / ".web" / "build" / "client", dist)
     print(
-        f"Frontend exported to {dist} (api url: {env.get('REFLEX_API_URL', 'default')})"
+        f"Frontend exported to {dist} (api url: {env.get('REFLEX_API_URL', 'default')})",
     )
 
 

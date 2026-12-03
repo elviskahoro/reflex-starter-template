@@ -8,7 +8,14 @@ import http
 from typing import TYPE_CHECKING, Any
 
 import httpx
-from proxy_core import COOKIE, EXPIRED_BODY, is_expired, make_app, upstream_headers
+from proxy_core import (
+    COOKIE,
+    EXPIRED_BODY,
+    downstream_headers,
+    is_expired,
+    make_app,
+    upstream_headers,
+)
 from starlette.testclient import TestClient
 
 if TYPE_CHECKING:
@@ -261,3 +268,15 @@ def test_websocket_subprotocol_is_negotiated_through_the_proxy() -> None:
         ws.send_text("hi")
         assert ws.receive_text() == "HI"
     assert asked == [["reflex-v1", "other"]]
+
+
+def test_downstream_headers_drop_modal_headers() -> None:
+    """Modal rejects a Function response that carries its own modal-* headers."""
+    out = downstream_headers(
+        [
+            ("Content-Type", "text/html"),
+            ("modal-flash-request-uuid", "abc"),
+            ("Connection", "keep-alive"),
+        ],
+    )
+    assert out == [("Content-Type", "text/html")]

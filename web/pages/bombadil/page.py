@@ -61,7 +61,9 @@ class BombadilState(rx.State):
     def decrement(self) -> None:
         """Count down, clamped at zero (unless the counter bug is on)."""
         # Deliberate defect when bugged: no lower clamp, so one click breaks 0..MAX.
-        self.counter = self.counter - 1 if self.bug == "counter" else max(0, self.counter - 1)
+        self.counter = (
+            self.counter - 1 if self.bug == "counter" else max(0, self.counter - 1)
+        )
 
     @rx.event
     def reset_counter(self) -> None:
@@ -180,7 +182,9 @@ def _form() -> rx.Component:
             role="alert",
             class_name="text-sm text-destructive",
         ),
-        rx.el.p(BombadilState.submitted_name, id="submitted-name", class_name="text-sm"),
+        rx.el.p(
+            BombadilState.submitted_name, id="submitted-name", class_name="text-sm"
+        ),
         anchor="form",
     )
 

@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import reflex as rx
 
-from web.pages.bombadil import BombadilState, page as bombadil_page
+from web.pages.bombadil import (
+    BombadilState,
+    page as bombadil_page,
+)
 from web.pages.index import page
 
 app = rx.App(

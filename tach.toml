@@ -178,7 +178,12 @@ path = "web.components.ui"
 layer = "components"
 depends_on = ["web.components.core"]
 depends_on_external = ["reflex", "reflex_components_core"]
-visibility = ["web.pages.index", "web.pages.bombadil", "web.components.agent", "tests"]
+visibility = [
+  "web.pages.index",
+  "web.pages.bombadil",
+  "web.components.agent",
+  "tests",
+]
 
 [[modules]]
 path = "web.components.core"
@@ -261,6 +266,11 @@ exclusive = true
 [[modules]]
 path = "tests"
 layer = "entrypoints"
-depends_on = ["web.pages.index", "web.pages.bombadil", "web.components.agent", "web.web"]
+depends_on = [
+  "web.pages.index",
+  "web.pages.bombadil",
+  "web.components.agent",
+  "web.web",
+]
 depends_on_external = ["reflex"]
 visibility = []

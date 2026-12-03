@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import reflex as rx
 
-from web.pages.bombadil import BombadilState, page
+from web.pages.bombadil import page
 
 
 def test_page_returns_component() -> None:

@@ -38,7 +38,21 @@ modal deploy modal_app_proxy.py    # variant 4: server + proxy
   2. Create the CNAME Modal shows (e.g. `app` -> `cname.us-east.modal.domains`).
   3. `REFLEX_CUSTOM_DOMAINS=app.example.com modal deploy modal_app_proxy.py`.
   Skipping step 1 fails the deploy with `Registered domain matching ... not found`.
-  On a lower plan, variant 4 keeps its `*.modal.run` address only.
+- Custom domain without the Team plan: put a Cloudflare Worker in front of the proxy
+  (`cloudflare_worker.js`). Verified on `app.<zone>` with Cloudflare Free: page load, a
+  websocket (`/_event`) and a request after the 120 s session expiry all worked.
+  One command does it all (re-runnable): deploys the proxy, then creates the proxied
+  `CNAME`, the Worker (with `ORIGIN` filled in) and the route `app.<zone>/*`:
+
+  ```bash
+  export CLOUDFLARE_API_TOKEN=...   # Zone:DNS:Edit, Zone:Read, Workers Scripts:Edit, Workers Routes:Edit
+  uv run --with "modal[api-proxy-support]" python deploy/modal/deploy_cloudflare_front.py app.example.com
+  ```
+
+  Add `--origin <proxy>.modal.run` to skip the Modal deploy. First request takes ~20 s.
+  The zone must already be on Cloudflare; the token only sees zones it was granted.
+  An Origin Rule that rewrites the Host header is not available on Free; the Worker is.
+  Adds one more hop; the `*.modal.run` address keeps working.
 - Two apps in one workspace must not share a Dict: change `app_name` in `rxconfig.py`, or set
   `REFLEX_STATE_DICT` when running `modal deploy`. Both variants of one project share the Dict on purpose.
 

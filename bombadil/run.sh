@@ -15,7 +15,7 @@ read -r -a extra <<<"${BOMBADIL_ARGS:---headless --no-sandbox}"
 mkdir -p "${out}"
 spec=bombadil/specification.ts
 
-if [[ "${mode}" == healthy ]]; then
+if [[ ${mode} == healthy ]]; then
 	bombadil browser test "${extra[@]}" --output-path="${out}/healthy" \
 		--output-path-overwrite --time-limit="${limit}" "${origin}/bombadil/" "${spec}"
 	exit $?
@@ -25,7 +25,7 @@ url="${origin}/bombadil/?bug=${mode}"
 bombadil browser test "${extra[@]}" --output-path="${out}/${mode}" \
 	--output-path-overwrite --exit-on-violation --time-limit="${limit}" "${url}" "${spec}"
 rc=$?
-if [[ "${rc}" -eq 0 ]]; then
+if [[ ${rc} -eq 0 ]]; then
 	echo "Bombadil missed the injected '${mode}' bug" >&2
 	exit 1
 fi
@@ -33,7 +33,7 @@ echo "caught injected '${mode}' bug (exit ${rc})"
 
 # Experimental, opt-in (SHRINK=1): shrink the failing trace to a minimal
 # reproduction. Best-effort and slow when a violation replays flakily, so capped.
-[[ "${SHRINK:-0}" == 1 ]] || exit 0
+[[ ${SHRINK:-0} == 1 ]] || exit 0
 timeout 5m bombadil browser shrink "${extra[@]}" --trace "${out}/${mode}" \
 	--output-path="${out}/${mode}-shrunk" --output-path-overwrite "${url}" "${spec}" ||
 	echo "shrink failed (experimental, ignored)"

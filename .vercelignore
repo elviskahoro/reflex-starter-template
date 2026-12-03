@@ -1,0 +1,7 @@
+.venv/
+.web/
+.states/
+frontend_dist/
+__pycache__/
+.vercel/
+.env*

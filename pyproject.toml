@@ -3,7 +3,11 @@ name = "reflex-starter-template"
 version = "0.1.0"
 description = "A Reflex starter template"
 requires-python = ">=3.11"
-dependencies = ["reflex==0.10.1", "reflex-components-core==0.10.1"]
+dependencies = [
+  "reflex==0.10.1",
+  "reflex-components-core==0.10.1",
+  "vercel>=0.5",
+]
 
 [dependency-groups]
 # dev group is installed by `uv sync --group dev` (CI and lint both rely on
@@ -28,7 +32,7 @@ dev = [
 # scripts or fixtures that happen to live elsewhere later.
 testpaths = ["tests"]
 # deploy/modal holds Modal scripts that tests import by bare module name.
-pythonpath = ["deploy/modal"]
+pythonpath = ["deploy/modal", "deploy/vercel"]
 markers = ["network: hits the public internet; deselected by default"]
 addopts = "-m 'not network'"
 
@@ -56,3 +60,9 @@ unused-coroutine = true
 # the Dependabot cooldown, so a freshly published (possibly malicious or
 # unstable) release is not locked immediately.
 exclude-newer = "7 days"
+
+[tool.vercel]
+entrypoint = "app:app"
+
+[tool.vercel.scripts]
+build = "python scripts/vercel_build.py"

@@ -95,3 +95,7 @@ uv.lock
 
 node_modules/
 .railway/.cac-migration.json
+
+# Vercel
+frontend_dist/
+.vercel/

@@ -31,6 +31,14 @@ modal deploy modal_app_proxy.py    # variant 4: server + proxy
   Variant 4: share the proxy address; it starts a new session and retries once.
 - Both read and write the same Dict, so a visitor's state follows them between variants.
 - No per-visitor state needed: either works; prefer variant 3 and drop `REFLEX_STATE_DICT`.
+- Custom domain (variant 4 only), Team or Enterprise plan required:
+  1. Register the domain at `modal.com/settings/custom-domains`. Pick the region the proxy
+     runs in (see its `*.modal.run` URL, e.g. `us-east`), not `Default`: a mismatch gives a 404
+     `invalid function call`.
+  2. Create the CNAME Modal shows (e.g. `app` -> `cname.us-east.modal.domains`).
+  3. `REFLEX_CUSTOM_DOMAINS=app.example.com modal deploy modal_app_proxy.py`.
+  Skipping step 1 fails the deploy with `Registered domain matching ... not found`.
+  On a lower plan, variant 4 keeps its `*.modal.run` address only.
 - Two apps in one workspace must not share a Dict: change `app_name` in `rxconfig.py`, or set
   `REFLEX_STATE_DICT` when running `modal deploy`. Both variants of one project share the Dict on purpose.
 

@@ -125,7 +125,7 @@ export MODAL_TOKEN_SECRET="$(infisical secrets get MODAL_TOKEN_SECRET --token "$
   --projectId "$INFISICAL_PROJECT_ID_AI" --env dev --path /<repo-owner> --plain --silent)"
 ```
 
-Then `uv run --with modal modal deploy deploy/modal/<variant>.py`.
+Then `uv run --with "modal>=1.6.3" modal deploy deploy/modal/<variant>.py`.
 
 ## Conventions
 

@@ -38,6 +38,8 @@ modal deploy modal_app_proxy.py    # variant 4: server + proxy
 
 - One Granian worker (more needs Redis). Each Server, front door and proxy is capped at 3
   containers; sessions end after 120 s idle. Both variants are public with no login.
+- Images target Modal image builder `2026.10` (Debian 13, client >= 1.6.3, Python 3.11+). Set it
+  under the workspace/environment image builder settings in Modal; images rebuild on next deploy.
 - `server_entry.py` assigns Reflex's private `_state_manager` (no public hook). Re-check
   after a Reflex upgrade; `tests/test_modal_state.py` should catch a break.
 - A Dict value is limited to 100 MiB (Modal recommends < 5 MiB), entries expire after

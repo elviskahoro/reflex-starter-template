@@ -31,6 +31,8 @@ Run IDs, task IDs and logs resolve only under the workspace that owns them. If a
 | File | GitHub trigger | Purpose |
 | --- | --- | --- |
 | `tests.yml` | PR/push | pytest smoke tests |
+| `bombadil.yml` | PR | Bombadil property tests vs `/bombadil` fixtures |
+| `sandbox.yml` | none (sandbox) | persistent sandbox with Chrome + Bombadil |
 | `trunk-check.yml` | PR/push | lint (Trunk), `tach check-external` |
 | `frontend.yml` | PR/push | JS deps vs `reflex.lock` |
 | `reflex-build.yml` | PR/push to `main`, push to `trunk-merge/*` | Reflex export build |

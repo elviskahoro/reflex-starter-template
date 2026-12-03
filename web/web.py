@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import reflex as rx
 
+from web.pages.bombadil import BombadilState, page as bombadil_page
 from web.pages.index import page
 
 app = rx.App(
@@ -23,4 +24,11 @@ app.add_page(  # pyright: ignore[reportUnknownMemberType]  # reflex typing is pa
     image="favicon",
     on_load=None,
     meta=[{"author": "elvis kahoro"}],
+)
+app.add_page(  # pyright: ignore[reportUnknownMemberType]  # reflex typing is partially Unknown
+    component=bombadil_page,
+    route="/bombadil",
+    title="Bombadil fixtures",
+    description="Fixtures for Bombadil property-based browser testing.",
+    on_load=BombadilState.on_load,
 )

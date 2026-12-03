@@ -23,7 +23,7 @@ def main() -> None:
     # An explicit REFLEX_API_URL (project env var) wins, e.g. a custom domain.
     if host and not os.environ.get("REFLEX_API_URL"):
         env["REFLEX_API_URL"] = f"https://{host}"
-    subprocess.run(  # noqa: S603
+    subprocess.run(
         [sys.executable, "-m", "reflex", "export", "--frontend-only", "--no-zip"],
         cwd=ROOT,
         env=env,
@@ -32,7 +32,9 @@ def main() -> None:
     dist = ROOT / "frontend_dist"
     shutil.rmtree(dist, ignore_errors=True)
     shutil.copytree(ROOT / ".web" / "build" / "client", dist)
-    print(f"Frontend exported to {dist} (api url: {env.get('REFLEX_API_URL', 'default')})")
+    print(
+        f"Frontend exported to {dist} (api url: {env.get('REFLEX_API_URL', 'default')})"
+    )
 
 
 if __name__ == "__main__":

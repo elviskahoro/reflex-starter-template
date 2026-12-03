@@ -3,13 +3,11 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
 import reflex as rx
-from reflex.istate.manager.token import BaseStateToken
-
 from blob_state import (
     PREFIX,
     BlobInfo,
@@ -17,6 +15,7 @@ from blob_state import (
     StateManagerVercelBlob,
     blob_store_from_env,
 )
+from reflex.istate.manager.token import BaseStateToken
 
 
 class CounterState(rx.State):
@@ -155,7 +154,7 @@ def test_expired_versions_are_purged(tmp_path: Path) -> None:
     manager._purge_expired_states()
     assert len(_blobs(store)) == 1  # fresh blob is kept
 
-    old = datetime.now(tz=timezone.utc) - timedelta(seconds=3600)
+    old = datetime.now(tz=UTC) - timedelta(seconds=3600)
     import os
 
     path = tmp_path / f"{PREFIX}abc/00000000000000000001.pkl"
@@ -178,7 +177,12 @@ def test_store_selection_from_environment(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """Directory store, Vercel store, or None, chosen from the environment."""
-    for name in ("REFLEX_BLOB_LOCAL_DIR", "BLOB_STORE_ID", "BLOB_READ_WRITE_TOKEN", "BLOB_ACCESS"):
+    for name in (
+        "REFLEX_BLOB_LOCAL_DIR",
+        "BLOB_STORE_ID",
+        "BLOB_READ_WRITE_TOKEN",
+        "BLOB_ACCESS",
+    ):
         monkeypatch.delenv(name, raising=False)
     assert blob_store_from_env() is None
 
@@ -203,7 +207,7 @@ class _FakeBlobModule:
     class _Item:
         def __init__(self, pathname: str) -> None:
             self.pathname = pathname
-            self.uploaded_at = datetime(2026, 1, 1, tzinfo=timezone.utc)
+            self.uploaded_at = datetime(2026, 1, 1, tzinfo=UTC)
 
     class _Result:
         def __init__(self, body: bytes) -> None:
@@ -247,7 +251,9 @@ def test_vercel_adapter_uses_the_sdk_privately_and_in_batches() -> None:
     assert "allow_overwrite" not in fake.calls[0][1]  # type: ignore[operator]  # never overwrite
     assert store.get("reflex-state/x/1.pkl") == b"data"
     assert store.get("reflex-state/x/missing.pkl") is None
-    assert [b.pathname for b in store.list("reflex-state/x/")] == ["reflex-state/x/1.pkl"]
+    assert [b.pathname for b in store.list("reflex-state/x/")] == [
+        "reflex-state/x/1.pkl"
+    ]
 
     for i in range(2500):
         fake.objects[f"reflex-state/y/{i:05d}.pkl"] = b""

@@ -50,7 +50,7 @@ import logging
 import os
 import time
 from collections.abc import Iterable
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from hashlib import md5
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
@@ -69,8 +69,12 @@ logger = logging.getLogger(__name__)
 PREFIX = "reflex-state/"
 CACHE_TAG = "reflex-state"
 _KEEP_VERSIONS = 1  # versions kept per state after a load; older ones are deleted
-_SNAPSHOT_MEMO_TTL = 5.0  # seconds a client's snapshot is reused while its substates load
-_MAX_CACHE_BYTES = 1_500_000  # Runtime Cache items over 2 MB are not stored; stay well under
+_SNAPSHOT_MEMO_TTL = (
+    5.0  # seconds a client's snapshot is reused while its substates load
+)
+_MAX_CACHE_BYTES = (
+    1_500_000  # Runtime Cache items over 2 MB are not stored; stay well under
+)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -168,10 +172,11 @@ class DirectoryBlobStore:
         return [
             BlobInfo(
                 path.relative_to(self._root).as_posix(),
-                datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc),
+                datetime.fromtimestamp(path.stat().st_mtime, tz=UTC),
             )
             for path in sorted(self._root.rglob("*"))
-            if path.is_file() and path.relative_to(self._root).as_posix().startswith(prefix)
+            if path.is_file()
+            and path.relative_to(self._root).as_posix().startswith(prefix)
         ]
 
     def delete(self, pathnames: Iterable[str]) -> None:
@@ -219,7 +224,9 @@ class VercelRuntimeCache:
 
     async def set(self, key: str, value: dict[str, Any], ttl: int) -> None:
         """Write an entry with a TTL and the flush tag."""
-        await run_in_thread(lambda: self._cache.set(key, value, {"ttl": ttl, "tags": [CACHE_TAG]}))
+        await run_in_thread(
+            lambda: self._cache.set(key, value, {"ttl": ttl, "tags": [CACHE_TAG]})
+        )
 
     async def delete(self, key: str) -> None:
         """Remove an entry."""
@@ -351,7 +358,11 @@ class StateManagerVercelBlob(StateManagerDisk):
             logger.debug(message, exc_info=True)
         else:
             self._cache_warned = True
-            logger.warning("%s (further cache problems on this instance are logged at debug)", message, exc_info=True)
+            logger.warning(
+                "%s (further cache problems on this instance are logged at debug)",
+                message,
+                exc_info=True,
+            )
 
     @override
     def __post_init__(self) -> None:
@@ -425,7 +436,9 @@ class StateManagerVercelBlob(StateManagerDisk):
             newest_first = sorted(versions, key=lambda b: b.pathname, reverse=True)
             for blob in newest_first:
                 data = self.store.get(blob.pathname)
-                if data is not None:  # None: deleted between list and get; try the next newest
+                if (
+                    data is not None
+                ):  # None: deleted between list and get; try the next newest
                     snapshot[state] = (blob.pathname, data)
                     older = [v.pathname for v in newest_first[_KEEP_VERSIONS:]]
                     if older:
@@ -480,7 +493,9 @@ class StateManagerVercelBlob(StateManagerDisk):
             try:
                 await self.cache.delete(key)
             except Exception:
-                self._cache_problem("Runtime Cache delete failed; TTL will expire the entry")
+                self._cache_problem(
+                    "Runtime Cache delete failed; TTL will expire the entry"
+                )
 
     async def _cache_record_save(
         self, token: StateToken[Any], pathname: str, data: bytes
@@ -501,14 +516,18 @@ class StateManagerVercelBlob(StateManagerDisk):
             try:
                 await self.cache.delete(key)
             except Exception:
-                self._cache_problem("Runtime Cache delete failed; TTL will expire the entry")
+                self._cache_problem(
+                    "Runtime Cache delete failed; TTL will expire the entry"
+                )
 
     # ---- Blob ----------------------------------------------------------------------------------
 
     def _load_sync(self, token: StateToken[TOKEN_TYPE]) -> TOKEN_TYPE | None:
         """Blocking slow path: newest *readable* version of one state, straight from Blob."""
         versions = sorted(
-            self.store.list(self._token_prefix(token)), key=lambda b: b.pathname, reverse=True
+            self.store.list(self._token_prefix(token)),
+            key=lambda b: b.pathname,
+            reverse=True,
         )
         for version in versions:
             data = self.store.get(version.pathname)
@@ -554,7 +573,9 @@ class StateManagerVercelBlob(StateManagerDisk):
         try:
             state = token.deserialize(data=entry[1])
         except Exception:
-            logger.exception("Unreadable snapshot entry %s; reading Blob directly", entry[0])
+            logger.exception(
+                "Unreadable snapshot entry %s; reading Blob directly", entry[0]
+            )
             return await run_in_thread(lambda: self._load_sync(token))
         if older := self._stale.pop(self._token_prefix(token), None):
             # The newest version is readable, so the older ones are no longer needed.
@@ -570,7 +591,9 @@ class StateManagerVercelBlob(StateManagerDisk):
             data = token.serialize(substate)
             if data:
                 substate_token = token.with_cls(type(substate))
-                pathname = await run_in_thread(lambda: self._save_sync(substate_token, data))
+                pathname = await run_in_thread(
+                    lambda: self._save_sync(substate_token, data)
+                )
                 # Blob has it; now update (never replace) what the cache and memo hold.
                 self._snapshots.pop(self._client_prefix(substate_token), None)
                 await self._cache_record_save(substate_token, pathname, data)
@@ -587,9 +610,13 @@ class StateManagerVercelBlob(StateManagerDisk):
         if now - self._last_purge < self.purge_interval:
             return
         self._last_purge = now
-        cutoff = datetime.now(tz=timezone.utc) - timedelta(seconds=self.token_expiration)
+        cutoff = datetime.now(tz=UTC) - timedelta(
+            seconds=self.token_expiration
+        )
         try:
-            expired = [b.pathname for b in self.store.list(PREFIX) if b.uploaded_at < cutoff]
+            expired = [
+                b.pathname for b in self.store.list(PREFIX) if b.uploaded_at < cutoff
+            ]
         except Exception:
             logger.warning("Could not list state blobs for expiry", exc_info=True)
             return

@@ -9,8 +9,6 @@ from typing import Any
 
 import pytest
 import reflex as rx
-from reflex.istate.manager.token import BaseStateToken
-
 from blob_state import (
     CACHE_TAG,
     DirectoryBlobStore,
@@ -18,6 +16,7 @@ from blob_state import (
     StateManagerVercelBlob,
     state_cache_from_env,
 )
+from reflex.istate.manager.token import BaseStateToken
 
 
 class CounterState(rx.State):
@@ -66,7 +65,9 @@ class BrokenCache(MemoryStateCache):
         raise RuntimeError("cache down")
 
 
-def _manager(store: CountingStore, cache: MemoryStateCache | None) -> StateManagerVercelBlob:
+def _manager(
+    store: CountingStore, cache: MemoryStateCache | None
+) -> StateManagerVercelBlob:
     return StateManagerVercelBlob(store=store, cache=cache, _write_debounce_seconds=0)
 
 
@@ -100,7 +101,9 @@ def test_cold_load_from_cache_makes_no_blob_calls(tmp_path: Path) -> None:
         await _bump(first, _token())
         await first.close()
         store.ops.clear()
-        second = _manager(store, cache)  # new instance: empty memory, shared cache and store
+        second = _manager(
+            store, cache
+        )  # new instance: empty memory, shared cache and store
         count = await _count(second, _token())
         await second.close()
         return count, list(store.ops)
@@ -156,7 +159,9 @@ def test_snapshot_says_nothing_stored_without_asking_blob(tmp_path: Path) -> Non
 
     async def scenario() -> list[str]:
         first = _manager(store, cache)
-        await _bump(first, _token())  # creates the snapshot; most substates stay unsaved
+        await _bump(
+            first, _token()
+        )  # creates the snapshot; most substates stay unsaved
         await first.close()
         store.ops.clear()
         second = _manager(store, cache)
@@ -182,7 +187,9 @@ def test_cache_outage_falls_back_to_blob(tmp_path: Path) -> None:
         return count
 
     assert asyncio.run(scenario()) == 2
-    assert "delete" in cache.calls  # a failed update tries to drop the entry rather than keep it
+    assert (
+        "delete" in cache.calls
+    )  # a failed update tries to drop the entry rather than keep it
 
 
 def test_failed_update_removes_the_entry_so_it_cannot_go_stale(tmp_path: Path) -> None:
@@ -227,7 +234,12 @@ def test_save_never_creates_a_partial_snapshot(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     "bad",
-    [{"v": 99, "states": {}}, {"v": 1}, {"v": 1, "states": {"x": {"p": "a"}}}, {"junk": True}],
+    [
+        {"v": 99, "states": {}},
+        {"v": 1},
+        {"v": 1, "states": {"x": {"p": "a"}}},
+        {"junk": True},
+    ],
 )
 def test_malformed_cache_entry_is_a_miss(tmp_path: Path, bad: dict[str, Any]) -> None:
     """Anything unexpected in the cache is ignored and Blob answers."""
@@ -286,7 +298,9 @@ def test_expired_entry_is_a_miss(tmp_path: Path) -> None:
     assert "list" in asyncio.run(scenario())
 
 
-def test_oversized_snapshot_is_not_cached(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_oversized_snapshot_is_not_cached(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Runtime Cache drops items over 2 MB, so a big snapshot is skipped and the key cleared."""
     import blob_state
 
@@ -364,9 +378,8 @@ def test_unreachable_runtime_cache_raises_instead_of_pretending(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """With no request context and nothing primed, a strict read raises; it does not fake a hit."""
-    from vercel.cache import RuntimeCacheError
-
     from blob_state import VercelRuntimeCache
+    from vercel.cache import RuntimeCacheError
 
     for name in ("RUNTIME_CACHE_ENDPOINT", "RUNTIME_CACHE_HEADERS"):
         monkeypatch.delenv(name, raising=False)
@@ -412,7 +425,6 @@ def test_priming_middleware_primes_http_and_websocket_only(
 ) -> None:
     """It primes while a request exists, never on lifespan, and always passes the call through."""
     import vercel.cache as sdk_cache
-
     from blob_state import PrimeRuntimeCache
 
     primed: list[str] = []
@@ -433,10 +445,11 @@ def test_priming_middleware_primes_http_and_websocket_only(
     assert len(primed) == 2
 
 
-def test_priming_failure_never_breaks_a_request(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_priming_failure_never_breaks_a_request(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """If priming raises, the request still goes through."""
     import vercel.cache as sdk_cache
-
     from blob_state import PrimeRuntimeCache
 
     def boom() -> None:

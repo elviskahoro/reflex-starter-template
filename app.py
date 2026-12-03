@@ -27,21 +27,23 @@ else:
 from reflex_base.environment import environment  # noqa: E402
 
 environment.REFLEX_SKIP_COMPILE.set(True)
-if os.environ.get("REFLEX_LOCAL_SINGLE_PORT"):  # local testing only: serve the export too
+if os.environ.get(
+    "REFLEX_LOCAL_SINGLE_PORT"
+):  # local testing only: serve the export too
     environment.REFLEX_MOUNT_FRONTEND_COMPILED_APP.set(True)
 
 from pathlib import Path  # noqa: E402
 
-from starlette.routing import Mount  # noqa: E402
-
 from blob_state import (  # noqa: E402
-    StateManagerVercelBlob,
     PrimeRuntimeCache,
+    StateManagerVercelBlob,
     blob_store_from_env,
     state_cache_from_env,
 )
 from frontend_files import FrontendFiles  # noqa: E402
 from reflex_base.config import get_config  # noqa: E402
+from starlette.routing import Mount  # noqa: E402
+
 from web.web import app as reflex_app  # noqa: E402
 
 if not os.environ.get("REDIS_URL") and (_store := blob_store_from_env()) is not None:
@@ -53,7 +55,9 @@ if not os.environ.get("REDIS_URL") and (_store := blob_store_from_env()) is not 
         cache=state_cache_from_env(),
         cache_ttl=int(os.environ.get("RUNTIME_CACHE_TTL_SECONDS", "300")),
         debug=bool(os.environ.get("BLOB_STATE_DEBUG")),
-        _write_debounce_seconds=float(os.environ.get("BLOB_STATE_DEBOUNCE_SECONDS", "0")),
+        _write_debounce_seconds=float(
+            os.environ.get("BLOB_STATE_DEBOUNCE_SECONDS", "0")
+        ),
     )
 
 # Serve the exported frontend from the same Function, after Reflex's own routes

@@ -1,0 +1,43 @@
+{
+  "cli_version": "0.12.1",
+  "checkpoint_id": "01M8YBCVCNW1BTX69WW8RWZYN3",
+  "strategy": "manual-commit",
+  "branch": "w-2193/bombadil-reflex-starter-template",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "tach.toml",
+    "tests/test_bombadil_page.py",
+    "web/pages/bombadil/page.py",
+    "web/web.py"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 22,
+    "cache_creation_tokens": 7457,
+    "cache_read_tokens": 1690143,
+    "output_tokens": 3684,
+    "api_call_count": 11
+  },
+  "redaction": {
+    "replacements": 119,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 115,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 4,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

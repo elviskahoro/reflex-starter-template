@@ -68,10 +68,9 @@ tasks:
       chmod +x "$HOME/.local/bin/bombadil"
       echo "$HOME/.local/bin" >> $RWX_ENV/PATH
 
-  # Local changes sync in before each `rwx sandbox exec`. Start the app inside
-  # the sandbox, then run Bombadil against it:
-  #   rwx sandbox exec -- bash -c 'uv run reflex run & sleep 30; bombadil browser test \
-  #     --time-limit=30s --headless --no-sandbox http://localhost:3000/bombadil/ bombadil/specification.ts'
+  # Local changes sync in before each `rwx sandbox exec`. The sandbox has no
+  # frontend export, so build one first (see .rwx/bombadil.yml `build`), then:
+  #   rwx sandbox exec -- bash -c 'bombadil/serve.sh && bombadil/run.sh counter'
   - key: sandbox
     use: [deps, bun-install, chrome-install, bombadil-install]
     run: rwx-sandbox

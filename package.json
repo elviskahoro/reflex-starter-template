@@ -8,7 +8,7 @@
     "@antithesishq/bombadil": "^0.8.0"
   },
   "scripts": {
-    "bombadil": "bombadil browser test --output-path=bombadil-output --time-limit=1m --headless --no-sandbox http://localhost:3000/bombadil/ bombadil/specification.ts",
-    "bombadil:buggy": "bombadil browser test --output-path=bombadil-output --time-limit=1m --headless --no-sandbox \"http://localhost:3000/bombadil/?bug=counter\" bombadil/specification.ts"
+    "bombadil": "bombadil/run.sh healthy",
+    "bombadil:bug": "bombadil/run.sh"
   }
 }

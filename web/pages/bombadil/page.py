@@ -2,8 +2,8 @@
 
 Each fixture is a small, self-contained widget with stable ``id`` / ``data-*``
 hooks so ``bombadil/specification.ts`` can extract state and assert properties.
-Visit ``/bombadil?bug=counter`` (or ``notifications`` / ``form``) to switch on
-a deliberate defect and confirm Bombadil actually finds it.
+Visit ``/bombadil?bug=counter`` (or ``notifications`` / ``form`` / ``leak``) to
+switch on a deliberate defect and confirm Bombadil actually finds it.
 """
 
 # pyright: reportUnknownMemberType=false
@@ -11,9 +11,6 @@ a deliberate defect and confirm Bombadil actually finds it.
 from __future__ import annotations
 
 import asyncio
-
-# Runtime import: Reflex resolves handler annotations, so not under TYPE_CHECKING.
-from collections.abc import AsyncGenerator  # noqa: TC003
 
 import reflex as rx
 
@@ -23,7 +20,8 @@ from web.components.ui.button import button
 
 MAX_NOTIFICATIONS = 5
 MAX_COUNTER = 3
-KNOWN_BUGS = ("counter", "notifications", "form")
+LEAK_BATCH = 400
+KNOWN_BUGS = ("counter", "notifications", "form", "leak")
 
 
 class BombadilState(rx.State):
@@ -37,6 +35,8 @@ class BombadilState(rx.State):
     name_error: str = ""
     loading: bool = False
     loaded: bool = False
+    notify_seq: int = 0
+    leaked: list[int] = []  # noqa: RUF012  # reflex state vars are per-instance
 
     @rx.event
     def on_load(self) -> None:
@@ -50,6 +50,8 @@ class BombadilState(rx.State):
         self.name_error = ""
         self.loading = False
         self.loaded = False
+        self.leaked = []
+        self.notify_seq = 0
 
     @rx.event
     def increment(self) -> None:
@@ -73,7 +75,8 @@ class BombadilState(rx.State):
     @rx.event
     def notify(self) -> None:
         """Append a notification, capped at MAX_NOTIFICATIONS."""
-        self.notifications.append(f"Notification {len(self.notifications) + 1}")
+        self.notify_seq += 1
+        self.notifications.append(f"Notification {self.notify_seq}")
         if self.bug != "notifications":
             self.notifications = self.notifications[-MAX_NOTIFICATIONS:]
 
@@ -84,12 +87,14 @@ class BombadilState(rx.State):
 
     @rx.event
     def set_name(self, value: str) -> None:
-        """Track the name input."""
+        """Track the name input; typing dismisses a stale error (unless bugged)."""
         self.name = value
+        if self.bug != "form":
+            self.name_error = ""
 
     @rx.event
     def submit_name(self) -> None:
-        """Validate and submit the name; an error must clear on valid input."""
+        """Validate and submit the name."""
         if not self.name.strip():
             self.name_error = "Name is required"
             return
@@ -97,17 +102,24 @@ class BombadilState(rx.State):
             self.name_error = ""
         self.submitted_name = self.name.strip()
 
-    @rx.event
-    async def load_data(self) -> AsyncGenerator[None, None]:
-        """Show a spinner, then resolve: loading must always end."""
-        if self.loading:
-            return
-        self.loading = True
-        self.loaded = False
-        yield
+    @rx.event(background=True)
+    async def load_data(self) -> None:
+        """Show a spinner, then resolve: loading must always end.
+
+        A background event, so the sleep does not hold up this client's other
+        events (a normal handler would queue everything behind it).
+        """
+        async with self:
+            if self.loading:
+                return
+            self.loading = True
+            self.loaded = False
         await asyncio.sleep(0.5)
-        self.loading = False
-        self.loaded = True
+        async with self:
+            if self.bug == "leak":  # deliberate defect: every load strands DOM nodes
+                self.leaked.extend(range(LEAK_BATCH))
+            self.loading = False
+            self.loaded = True
 
 
 def _btn(label: str, testid: str, on_click: rx.EventHandler) -> rx.Component:
@@ -204,6 +216,10 @@ def _async() -> rx.Component:
             BombadilState.loaded,
             rx.el.p("Data loaded", id="loaded", class_name="text-sm"),
         ),
+        rx.el.div(
+            rx.foreach(BombadilState.leaked, lambda _: rx.el.span(hidden=True)),
+            id="leak-bin",
+        ),
         anchor="async",
     )
 
@@ -219,7 +235,7 @@ def page() -> rx.Component:
             ),
             rx.el.p(
                 "Widgets with stable selectors for property-based testing. "
-                "Append ?bug=counter, notifications or form to inject a defect.",
+                "Append ?bug=counter, notifications, form or leak to inject a defect.",
                 class_name="text-muted-foreground",
             ),
             rx.el.p(

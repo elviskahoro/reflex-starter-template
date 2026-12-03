@@ -105,35 +105,56 @@ tasks:
         'var e={PING:o+"/ping",EVENT:w+"/_event",UPLOAD:o+"/_upload",AUTH_CODESPACE:o+"/auth-codespace",HEALTH:o+"/_health",ALL_ROUTES:o+"/_all_routes",TRANSPORT:"websocket",TEST_MODE:!1};export{e as t};' \
         | sudo tee "$f" > /dev/null
 
-  # Serve the app (static export behind Caddy on :3000; the dev bundle is too slow for Bombadil), run Bombadil
-  # against the healthy page (must pass), then against ?bug=counter, which
-  # MUST report a violation (proves the spec can actually catch bugs).
-  - key: bombadil
+  # One task per scenario so they run in parallel and fail independently.
+  # healthy: no violations allowed. Each bug: Bombadil MUST catch the injected
+  # defect (proves the spec still has teeth); the counter trace is also shrunk.
+  - key: bombadil-healthy
     use: [build, chrome-install, bombadil-install]
     timeout: 20m
     run: |
-      set -uo pipefail
-      healthy=0
-      buggy=0
-      export PORT=3000 REFLEX_ENV=prod
-      .venv/bin/reflex run --env prod --backend-only --backend-port 8000 > reflex.log 2>&1 &
-      caddy run --config Caddyfile --adapter caddyfile > caddy.log 2>&1 &
-      for i in $(seq 1 120); do
-        curl -fs -o /dev/null http://localhost:3000/bombadil/ && break
-        sleep 2
-      done
-      curl -fs -o /dev/null http://localhost:3000/bombadil/ || { cat reflex.log; exit 1; }
-
-      bombadil browser test \
-        --output-path="$RWX_ARTIFACTS/bombadil-healthy" --time-limit=1m --headless --no-sandbox \
-        http://localhost:3000/bombadil/ bombadil/specification.ts || healthy=$?
-
-      bombadil browser test \
-        --output-path="$RWX_ARTIFACTS/bombadil-buggy" --exit-on-violation --time-limit=1m --headless --no-sandbox \
-        "http://localhost:3000/bombadil/?bug=counter" bombadil/specification.ts || buggy=$?
-
-      echo "healthy exit=$healthy buggy exit=$buggy"
-      [ "$healthy" -eq 0 ] || { echo "Bombadil found violations in the healthy app"; exit 1; }
-      [ "$buggy" -ne 0 ] || { echo "Bombadil missed the injected counter bug"; exit 1; }
+      bombadil/serve.sh
+      bombadil/run.sh healthy
     env:
       PYTHONUNBUFFERED: "1"
+      TIME_LIMIT: 2m
+
+  - key: bombadil-bug-counter
+    use: [build, chrome-install, bombadil-install]
+    timeout: 20m
+    run: |
+      bombadil/serve.sh
+      bombadil/run.sh counter
+    env:
+      PYTHONUNBUFFERED: "1"
+      TIME_LIMIT: 2m
+      SHRINK: "1"
+
+  - key: bombadil-bug-notifications
+    use: [build, chrome-install, bombadil-install]
+    timeout: 20m
+    run: |
+      bombadil/serve.sh
+      bombadil/run.sh notifications
+    env:
+      PYTHONUNBUFFERED: "1"
+      TIME_LIMIT: 2m
+
+  - key: bombadil-bug-form
+    use: [build, chrome-install, bombadil-install]
+    timeout: 20m
+    run: |
+      bombadil/serve.sh
+      bombadil/run.sh form
+    env:
+      PYTHONUNBUFFERED: "1"
+      TIME_LIMIT: 2m
+
+  - key: bombadil-bug-leak
+    use: [build, chrome-install, bombadil-install]
+    timeout: 20m
+    run: |
+      bombadil/serve.sh
+      bombadil/run.sh leak
+    env:
+      PYTHONUNBUFFERED: "1"
+      TIME_LIMIT: 2m

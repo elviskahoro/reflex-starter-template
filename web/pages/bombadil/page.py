@@ -183,7 +183,9 @@ def _form() -> rx.Component:
             class_name="text-sm text-destructive",
         ),
         rx.el.p(
-            BombadilState.submitted_name, id="submitted-name", class_name="text-sm",
+            BombadilState.submitted_name,
+            id="submitted-name",
+            class_name="text-sm",
         ),
         anchor="form",
     )

@@ -124,8 +124,16 @@ def upstream_headers(items: list[tuple[str, str]], token: str) -> list[tuple[str
 
 
 def downstream_headers(items: list[tuple[str, str]]) -> list[tuple[str, str]]:
-    """Response headers to send to the browser: drop hop-by-hop headers."""
-    return [(n, v) for n, v in items if n.lower() not in HOP_BY_HOP]
+    """Response headers to send to the browser.
+
+    Drop hop-by-hop headers and Modal's own ``modal-*`` headers: Modal rejects a
+    Function response that carries them (the Server adds ``modal-flash-request-uuid``).
+    """
+    return [
+        (n, v)
+        for n, v in items
+        if n.lower() not in HOP_BY_HOP and not n.lower().startswith("modal-")
+    ]
 
 
 async def _read_raw(reply: httpx.Response) -> bytes:

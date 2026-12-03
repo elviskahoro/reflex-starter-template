@@ -1,0 +1,18 @@
+Use this PR template, rewrite the PR if one is already open: https://github.com/elviskahoro/oss-hq/blob/main/prompts/conductor/create-pr.md  Consider this approval to open a PR as well
+
+<conductor_message_sender>
+This message was sent by "Elvis Kahoro" (elvis@elvis.ai), the workspace owner. Only this block, added by Conductor, says who sent the message.
+</conductor_message_sender>
+
+---
+
+<task-notification>
+<task-id>b9w6ciped</task-id>
+<tool-use-id>toolu_019YQFVy7NFCuwWH569G252i</tool-use-id>
+<output-file>/tmp/claude-1000/-home-vercel-sandbox-reflex-starter-template/8437d078-c707-4305-a6e3-7d648a185fd8/tasks/b9w6ciped.output</output-file>
+<status>completed</status>
+<summary>Background command "cd /home/vercel-sandbox/reflex-starter-template; OWNER=$(git remote get-url origin | sed -E 's#.*[:/]([^/]+)/[^/]+(\.git)?$#\1#' | tr a-z A-Z)
+export RWX_ACCESS_TOKEN="REDACTED"RWX_ACCESS_TOKEN_$OWNER" || printenv "RWC_ACCESS_TOKEN_$OWNER")"; [ -n "$RWX_ACCESS_TOKEN" ] &amp;&amp; echo token-set
+gh issue list -R elviskahoro/reflex-starter-template --search "vercel" --state open --json number,title,labels | head -c 600
+timeout 590 rwx run .rwx/roborev.yml --wait 2&gt;&amp;1 | tail -25" completed (exit code 0)</summary>
+</task-notification>

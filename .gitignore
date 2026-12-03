@@ -99,3 +99,4 @@ node_modules/
 # Vercel
 frontend_dist/
 .vercel/
+bombadil-output

@@ -19,7 +19,7 @@ modal deploy modal_app_proxy.py    # variant 4: server + proxy
 | Question | Variant 3 (`modal_app_server.py`) | Variant 4 (`modal_app_proxy.py`) |
 | --- | --- | --- |
 | Visitors reopen old tabs or bookmarks after a couple of minutes? | No, or always via one shared link | **Yes** |
-| Own domain, or one stable address in the browser? | No | **Yes** (proxy is an `asgi_app`; untested with a real domain) |
+| Own domain, or one stable address in the browser? | No | **Yes**, but only on Modal's Team or Enterprise plan (see below; untested with a real domain) |
 | Raw speed, or mostly static pages? | **Yes** (~0.21 s median per request) | No (~0.6 s) |
 | Many visitors holding live websockets? | **Yes** | Careful: each websocket holds one proxy call, ~100 per container, 3 containers |
 | Internal tool or demo you hand out yourself? | **Yes** | Works, slower for little gain |
@@ -31,6 +31,14 @@ modal deploy modal_app_proxy.py    # variant 4: server + proxy
   Variant 4: share the proxy address; it starts a new session and retries once.
 - Both read and write the same Dict, so a visitor's state follows them between variants.
 - No per-visitor state needed: either works; prefer variant 3 and drop `REFLEX_STATE_DICT`.
+- Custom domain (variant 4 only), Team or Enterprise plan required:
+  1. Register the domain at `modal.com/settings/custom-domains`. Pick the region the proxy
+     runs in (see its `*.modal.run` URL, e.g. `us-east`), not `Default`: a mismatch gives a 404
+     `invalid function call`.
+  2. Create the CNAME Modal shows (e.g. `app` -> `cname.us-east.modal.domains`).
+  3. `REFLEX_CUSTOM_DOMAINS=app.example.com modal deploy modal_app_proxy.py`.
+  Skipping step 1 fails the deploy with `Registered domain matching ... not found`.
+  On a lower plan, variant 4 keeps its `*.modal.run` address only.
 - Two apps in one workspace must not share a Dict: change `app_name` in `rxconfig.py`, or set
   `REFLEX_STATE_DICT` when running `modal deploy`. Both variants of one project share the Dict on purpose.
 

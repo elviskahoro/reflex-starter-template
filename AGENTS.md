@@ -127,6 +127,12 @@ export MODAL_TOKEN_SECRET="$(infisical secrets get MODAL_TOKEN_SECRET --token "$
 
 Then `uv run --with modal modal deploy deploy/modal/<variant>.py`.
 
+## Custom domain on Modal (no Team plan)
+
+`deploy/modal/deploy_cloudflare_front.py <host>` deploys the proxy and fronts it with a
+Cloudflare Worker; needs `CLOUDFLARE_API_TOKEN` (not in Infisical yet; ask the user).
+Details in `deploy/modal/README.md`.
+
 ## Conventions
 
 - Layers are `web.web` -> `web.pages.*` -> `web.components.*`, enforced by

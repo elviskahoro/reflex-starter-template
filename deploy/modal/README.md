@@ -41,8 +41,16 @@ modal deploy modal_app_proxy.py    # variant 4: server + proxy
 - Custom domain without the Team plan: put a Cloudflare Worker in front of the proxy
   (`cloudflare_worker.js`). Verified on `app.<zone>` with Cloudflare Free: page load, a
   websocket (`/_event`) and a request after the 120 s session expiry all worked.
-  1. In the zone, add a proxied `CNAME app -> <proxy>.modal.run` (orange cloud).
-  2. Deploy the Worker with `ORIGIN` set to that host, and add the route `app.<zone>/*`.
+  One command does it all (re-runnable): deploys the proxy, then creates the proxied
+  `CNAME`, the Worker (with `ORIGIN` filled in) and the route `app.<zone>/*`:
+
+  ```bash
+  export CLOUDFLARE_API_TOKEN=...   # Zone:DNS:Edit, Zone:Read, Workers Scripts:Edit, Workers Routes:Edit
+  uv run --with "modal[api-proxy-support]" python deploy/modal/deploy_cloudflare_front.py app.example.com
+  ```
+
+  Add `--origin <proxy>.modal.run` to skip the Modal deploy. First request takes ~20 s.
+  The zone must already be on Cloudflare; the token only sees zones it was granted.
   An Origin Rule that rewrites the Host header is not available on Free; the Worker is.
   Adds one more hop; the `*.modal.run` address keeps working.
 - Two apps in one workspace must not share a Dict: change `app_name` in `rxconfig.py`, or set

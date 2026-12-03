@@ -35,6 +35,8 @@ exclude = [
   ".venv/**",
   ".web/**",
   "ci/**",
+  # Vercel Function entrypoint (see deploy/vercel/).
+  "app.py",
   # Modal deploy scripts are standalone (run in Modal's cloud, not part of the
   # web.* layers); ruff and pytest cover them. See deploy/modal/README.md.
   "deploy/**",
@@ -72,6 +74,8 @@ exclude = [
   "modal_state",
   "proxy_core",
   "frontend_files",
+  "blob_state",
+  "vercel",
   "httpx",
   "starlette",
   "websockets",

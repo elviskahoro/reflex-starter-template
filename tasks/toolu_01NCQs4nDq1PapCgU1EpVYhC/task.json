@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01NCQs4nDq1PapCgU1EpVYhC",
+  "agent_id": "ab3e3a47b580a81c6",
+  "subagent_type": "Explore",
+  "task_description": "Find Modal image usage",
+  "token_usage": {
+    "input_tokens": 8,
+    "cache_creation_tokens": 14820,
+    "cache_read_tokens": 33350,
+    "output_tokens": 1967,
+    "api_call_count": 4
+  },
+  "started_at": "2026-12-03T19:11:17.312998478Z",
+  "completed_at": "2026-12-03T19:11:31.268439304Z"
+}

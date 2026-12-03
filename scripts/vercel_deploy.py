@@ -50,9 +50,10 @@ def _api(
         raise SystemExit(msg) from error
 
 
-def _cli(token: str, scope: str, *args: str) -> str:
+def _cli(scope: str, *args: str) -> str:
+    # The CLI reads VERCEL_TOKEN from the environment, so the token never appears in argv.
     result = subprocess.run(  # noqa: S603
-        ["npx", "-y", "vercel@latest", *args, "--token", token, "--scope", scope],  # noqa: S607
+        ["npx", "-y", "vercel@latest", *args, "--scope", scope],  # noqa: S607
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -88,7 +89,6 @@ def _ensure_blob(token: str, scope: str, team_id: str, project: str) -> None:
         print("blob store already connected")
         return
     _cli(
-        token,
         scope,
         "blob",
         "create-store",
@@ -165,7 +165,7 @@ def main() -> None:
         _attach_domain(token, team_id, project, args.domain)
     if args.skip_deploy:
         return
-    out = _cli(token, args.scope, "deploy", "--prod", "--yes")
+    out = _cli(args.scope, "deploy", "--prod", "--yes")
     print(out[-400:])
     if args.domain:
         _smoke(f"https://{args.domain}")

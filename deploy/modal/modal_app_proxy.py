@@ -43,7 +43,8 @@ if TYPE_CHECKING:
     from starlette.types import ASGIApp
 
 HERE = Path(__file__).resolve().parent
-REPO_ROOT = HERE.parents[1]
+# In the container this file sits at /root, with no repo above it.
+REPO_ROOT = HERE.parents[1] if len(HERE.parents) > 1 else HERE
 # Keep the image small: no virtualenv, build output, VCS data, agent folders
 # or deploy files.
 APP_IGNORE = [
@@ -82,7 +83,7 @@ def _reflex_app_name() -> str:
 APP_NAME = "reflex-starter-proxy"
 # Shared by both variants so they share one state Dict. Taken from rxconfig.py;
 # set REFLEX_STATE_DICT when deploying to override it.
-PROJECT_NAME = _reflex_app_name()
+PROJECT_NAME = _reflex_app_name() if modal.is_local() else ""
 
 # A session ends this many seconds after its last request. An open websocket
 # counts as a request in flight. If it ends anyway, the proxy starts a new one,

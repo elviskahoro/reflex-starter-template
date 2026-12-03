@@ -1,0 +1,44 @@
+{
+  "cli_version": "0.12.1",
+  "checkpoint_id": "01M8Y8J14G7WWZX8PENZAB87GA",
+  "strategy": "manual-commit",
+  "branch": "w-2190/vercel-custom-domain-deployment",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "app.py",
+    "deploy/vercel/blob_state.py",
+    "pyproject.toml",
+    "ruff.toml",
+    "scripts/vercel_build.py"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 26,
+    "cache_creation_tokens": 9341,
+    "cache_read_tokens": 1291322,
+    "output_tokens": 6438,
+    "api_call_count": 11
+  },
+  "redaction": {
+    "replacements": 67,
+    "layers": {
+      "betterleaks": 6,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 31,
+      "credentialed_uri": 0,
+      "entropy": 97,
+      "key_context": 9,
+      "provider_token": 2,
+      "shell_stdin": 0
+    }
+  }
+}

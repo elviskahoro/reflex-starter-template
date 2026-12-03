@@ -377,12 +377,12 @@ class StateManagerVercelBlob(StateManagerDisk):
 
     @staticmethod
     def _client_hash(token: StateToken[Any]) -> str:
-        return md5(token.ident.encode()).hexdigest()  # noqa: S324
+        return md5(token.ident.encode()).hexdigest()  # noqa: S324  # nosec B324
 
     @staticmethod
     def _state_hash(token: StateToken[Any]) -> str:
         """Hashed the same way Reflex names its disk files."""
-        return md5(str(token).encode()).hexdigest()  # noqa: S324
+        return md5(str(token).encode()).hexdigest()  # noqa: S324  # nosec B324
 
     @classmethod
     def _client_prefix(cls, token: StateToken[Any]) -> str:
@@ -610,9 +610,7 @@ class StateManagerVercelBlob(StateManagerDisk):
         if now - self._last_purge < self.purge_interval:
             return
         self._last_purge = now
-        cutoff = datetime.now(tz=UTC) - timedelta(
-            seconds=self.token_expiration
-        )
+        cutoff = datetime.now(tz=UTC) - timedelta(seconds=self.token_expiration)
         try:
             expired = [
                 b.pathname for b in self.store.list(PREFIX) if b.uploaded_at < cutoff

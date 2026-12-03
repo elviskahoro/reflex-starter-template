@@ -15,8 +15,8 @@ for _d in ("deploy/vercel", "deploy/modal"):
 
 # Must be set before reflex is imported.
 os.environ.setdefault("REFLEX_ENV_MODE", "prod")
-os.environ.setdefault("REFLEX_WEB_WORKDIR", "/tmp/reflex-web")  # noqa: S108
-os.environ.setdefault("REFLEX_STATES_WORKDIR", "/tmp/reflex-states")  # noqa: S108
+os.environ.setdefault("REFLEX_WEB_WORKDIR", "/tmp/reflex-web")  # noqa: S108  # nosec B108
+os.environ.setdefault("REFLEX_STATES_WORKDIR", "/tmp/reflex-states")  # noqa: S108  # nosec B108
 # State that outlives one Function instance: Redis (Vercel Marketplace) when REDIS_URL is set,
 # else Vercel Blob (see blob_state.py) when a Blob store is connected, else instance memory.
 if os.environ.get("REDIS_URL"):

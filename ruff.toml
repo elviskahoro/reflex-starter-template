@@ -46,6 +46,49 @@ ignore = [
   "PLR0915",
 ]
 
+# Vercel deploy code ported from bristol-ventures projects/reflex-vercel (#102).
+# Temporary: tracked in a follow-up issue to remove these and fix the findings.
+"app.py" = ["E501", "SLF001", "INP001", "D103"]
+"scripts/vercel_build.py" = ["E501", "INP001", "T201"]
+"deploy/vercel/**" = [
+  "E501",
+  "BLE001",
+  "ANN401",
+  "PLC0415",
+  "TC002",
+  "TC003",
+  "LOG014",
+  "INP001",
+]
+"tests/test_blob_state.py" = [
+  "E501",
+  "PLC0415",
+  "PLR2004",
+  "SLF001",
+  "ARG001",
+  "ARG002",
+  "ANN401",
+  "TRY003",
+  "EM101",
+  "TC003",
+  "PT018",
+  "D107",
+]
+"tests/test_runtime_cache_layer.py" = [
+  "E501",
+  "PLC0415",
+  "PLR2004",
+  "SLF001",
+  "ARG001",
+  "ARG002",
+  "ANN401",
+  "TRY003",
+  "EM101",
+  "TC003",
+  "PT018",
+  "D107",
+]
+
 [lint.isort]
 case-sensitive = true
 combine-as-imports = true

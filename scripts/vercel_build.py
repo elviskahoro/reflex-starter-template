@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def main() -> None:
+    """Export the frontend into frontend_dist/ with this deployment's backend URL."""
     host = (
         os.environ.get("VERCEL_PROJECT_PRODUCTION_URL")
         if os.environ.get("VERCEL_ENV") == "production"

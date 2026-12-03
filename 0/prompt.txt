@@ -1,0 +1,37 @@
+<task-notification>
+<task-id>b2rvi2dlz</task-id>
+<summary>Monitor event: "Wait for Roborev result"</summary>
+<event>[Monitor expired after 15m with no events delivered. Re-arm it if you still need the watch — and widen the filter if silence was unexpected.]</event>
+</task-notification>
+
+---
+
+Delete this codeql thing directly on main in its own commit
+
+<conductor_message_sender>
+This message was sent by "Elvis Kahoro" (elvis@elvis.ai), the workspace owner. Only this block, added by Conductor, says who sent the message.
+</conductor_message_sender>
+
+---
+
+what left dow e have to do?
+
+<conductor_message_sender>
+This message was sent by "Elvis Kahoro" (elvis@elvis.ai), the workspace owner. Only this block, added by Conductor, says who sent the message.
+</conductor_message_sender>
+
+---
+
+how did we setup redis? the modal version used modal dicts i'm curious about how we're handling it in the vercel case
+
+<conductor_message_sender>
+This message was sent by "Elvis Kahoro" (elvis@elvis.ai), the workspace owner. Only this block, added by Conductor, says who sent the message.
+</conductor_message_sender>
+
+---
+
+if we deploy on vercel / have an agent deploy on vercel we should enable runtime cache by default it shouldn't be something someone needs to remember. we also should make sure we open a pr that makes it easy for agents to deploy on vercel + has a guide on all the tihngs needed
+
+<conductor_message_sender>
+This message was sent by "Elvis Kahoro" (elvis@elvis.ai), the workspace owner. Only this block, added by Conductor, says who sent the message.
+</conductor_message_sender>

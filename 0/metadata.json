@@ -1,0 +1,48 @@
+{
+  "cli_version": "0.12.1",
+  "checkpoint_id": "01M8YBJJ07TFDF1B90WPVWS55Y",
+  "session_id": "8437d078-c707-4305-a6e3-7d648a185fd8",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-03T16:25:07.752179709Z",
+  "branch": "vercel-agent-deploy-guide",
+  "checkpoints_count": 5,
+  "files_touched": [
+    "AGENTS.md",
+    "app.py",
+    "deploy/vercel/README.md",
+    "deploy/vercel/blob_state.py",
+    "ruff.toml",
+    "scripts/vercel_deploy.py",
+    "tests/test_runtime_cache_layer.py"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-sonnet-5-5",
+  "turn_id": "ffe5f879ca58",
+  "checkpoint_transcript_start": 508,
+  "transcript_lines_at_start": 508,
+  "compact_transcript_start": 91,
+  "token_usage": {
+    "input_tokens": 54,
+    "cache_creation_tokens": 24347,
+    "cache_read_tokens": 3533087,
+    "output_tokens": 16186,
+    "api_call_count": 25
+  },
+  "redaction": {
+    "replacements": 95,
+    "layers": {
+      "betterleaks": 6,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 51,
+      "credentialed_uri": 0,
+      "entropy": 101,
+      "key_context": 13,
+      "provider_token": 2,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 14
+  }
+}

@@ -31,7 +31,7 @@ regional, ephemeral and evictable, so it is never the only copy:
 - Every save goes to Blob first. Only then is the snapshot updated, and only if one exists (a
   partial snapshot would wrongly say "nothing stored"). If the update fails the entry is deleted,
   and the TTL bounds anything that slips through.
-- Known gap, which is why the cache is opt-in: a save that lands on an instance with no reach to
+- Known gap, the cache is on by default on Vercel anyway (set REFLEX_RUNTIME_CACHE=off to opt out): a save that lands on an instance with no reach to
   the cache cannot update or delete the entry other instances hold, so those instances can serve
   a snapshot up to ``cache_ttl`` seconds old. Blob is never stale; only the cache can be.
 - Entries carry the tag ``reflex-state``, so ``expire_tag("reflex-state")`` flushes them all, for
@@ -302,14 +302,25 @@ def blob_store_from_env() -> BlobStore | None:
     return None
 
 
-def state_cache_from_env() -> StateCache | None:
-    """Pick a cache from ``REFLEX_RUNTIME_CACHE``: ``vercel``, ``memory`` or ``off`` (default).
+def runtime_cache_mode() -> str:
+    """Return ``REFLEX_RUNTIME_CACHE``, defaulting to ``vercel`` on Vercel and ``off`` elsewhere.
 
-    It is opt-in. A cached snapshot can be stale for up to its TTL if a save lands on an instance
-    that cannot reach the cache (see the module docstring), so enable it deliberately. Outside
+    Nobody has to remember to turn the cache on: Vercel sets ``VERCEL`` in every deployment.
+    Set ``REFLEX_RUNTIME_CACHE=off`` to opt out.
+    """
+    return os.environ.get("REFLEX_RUNTIME_CACHE") or (
+        "vercel" if os.environ.get("VERCEL") else "off"
+    )
+
+
+def state_cache_from_env() -> StateCache | None:
+    """Pick a cache from ``runtime_cache_mode()``: ``vercel``, ``memory`` or ``off``.
+
+    On by default on Vercel. A cached snapshot can be stale for up to its TTL if a save lands on
+    an instance that cannot reach the cache (see the module docstring); ``off`` opts out. Outside
     Vercel only ``memory`` is meaningful: the SDK would silently use a private in-memory cache.
     """
-    mode = os.environ.get("REFLEX_RUNTIME_CACHE") or "off"
+    mode = runtime_cache_mode()
     if mode == "vercel":
         return VercelRuntimeCache()
     if mode == "memory":

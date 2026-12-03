@@ -49,7 +49,7 @@ ignore = [
 # Vercel deploy code ported from bristol-ventures projects/reflex-vercel (#102).
 # Temporary: tracked in a follow-up issue to remove these and fix the findings.
 "app.py" = ["E501", "SLF001", "INP001", "D103"]
-"scripts/vercel_build.py" = ["E501", "INP001", "T201"]
+"scripts/vercel_*.py" = ["E501", "INP001", "T201"]
 "deploy/vercel/**" = [
   "E501",
   "BLE001",

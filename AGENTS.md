@@ -111,6 +111,10 @@ trunk check --all            # lint (run uv sync first: pyright/pyrefly use .ven
 Railway: `DEPLOYMENT.md`. Modal (two variants, with a decision guide and sandbox
 notes): `deploy/modal/README.md`. Read it before choosing or deploying a variant.
 
+Vercel (single Function, Blob state + Runtime Cache on by default): `deploy/vercel/README.md`,
+then `uv run python scripts/vercel_deploy.py --project <p> --scope <team>`. The Vercel token is
+`VERCEL_TOKEN` in Infisical under the repo-owner folder (same command shape as Modal below).
+
 ## Modal credentials (agents)
 
 Modal tokens live in Infisical, not in the environment. Project: `$INFISICAL_PROJECT_ID_AI`,

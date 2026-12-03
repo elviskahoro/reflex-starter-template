@@ -1,0 +1,42 @@
+{
+  "cli_version": "0.12.1",
+  "checkpoint_id": "01M8Y8BR38YRTJSFM52CB9V9FP",
+  "strategy": "manual-commit",
+  "branch": "w-2189/cloudflare-front-for-modal",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "AGENTS.md",
+    "deploy/modal/README.md",
+    "deploy/modal/deploy_cloudflare_front.py"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 30,
+    "cache_creation_tokens": 14961,
+    "cache_read_tokens": 1098830,
+    "output_tokens": 10777,
+    "api_call_count": 14
+  },
+  "redaction": {
+    "replacements": 61,
+    "layers": {
+      "betterleaks": 2,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 33,
+      "credentialed_uri": 0,
+      "entropy": 19,
+      "key_context": 13,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

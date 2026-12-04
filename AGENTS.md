@@ -60,6 +60,25 @@ Canonical protocol: https://github.com/elviskahoro/oss-hq/blob/main/AGENT-LABELS
 - **13.** gh-dash hides issues labeled `status::*` and `gas-city`, so label hygiene
   decides what humans see.
 
+## Never run anything locally: use an RWX sandbox
+
+Do not run pytest, tach, trunk, pyright/pyrefly, bun, reflex or any other
+build/test/lint command on the local machine. Everything runs in RWX
+(`.rwx/sandbox.yml` has Python, uv, `.venv`, bun, Chrome, Bombadil). Local
+changes (including uncommitted ones) are patched in before each command.
+
+1. Export the token (see below), then run in the persistent sandbox. The first
+   `exec` creates it if missing (check with `rwx sandbox list`):
+   `rwx sandbox exec -- uv run pytest -q`
+   Other tools: `rwx sandbox exec -- uv run tach check`, `rwx sandbox stop|reset`.
+2. For full CI-equivalent confirmation use pipelines:
+   `rwx run .rwx/tests.yml --wait` (stage new files with `git add` first).
+3. Keep the RWX skill current: `rwx skill status`, then
+   `rwx skill update --symlink claude`. If it skips a locally modified
+   `.agents/skills/rwx/SKILL.md`, use `--force` and re-append the repo-specific
+   notes kept at the bottom of that file.
+4. Docs: https://www.rwx.com/docs/sandboxes, or `rwx docs search "<query>"`.
+
 ## RWX CLI
 
 Full guide: `rwx` skill in `.agents/skills/rwx/`. Auth: tokens are injected as

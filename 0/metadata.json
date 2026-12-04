@@ -1,0 +1,41 @@
+{
+  "cli_version": "0.12.1",
+  "checkpoint_id": "01M90ZVKRM8TWBY91MW37B7XEB",
+  "session_id": "89fe9dbe-b924-4c51-a242-622ef0f36e34",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-04T16:58:03.715836409Z",
+  "branch": "w-2230/rwx-sandbox-execution",
+  "checkpoints_count": 3,
+  "save_step_count": 1,
+  "files_touched": [
+    "AGENTS.md"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-sonnet-5-5",
+  "turn_id": "122b8a95a502",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 40,
+    "cache_creation_tokens": 40866,
+    "cache_read_tokens": 584047,
+    "output_tokens": 5332,
+    "api_call_count": 17
+  },
+  "redaction": {
+    "replacements": 25,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 21,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 4,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 3
+  }
+}

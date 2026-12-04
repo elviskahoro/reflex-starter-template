@@ -67,7 +67,9 @@ an RWX CI/CD config for this project. Use the same aforementioned documentation.
 
 When making changes, you can run validation on the config:
 
-    rwx lint .rwx/<name>.yml
+```bash
+rwx lint .rwx/<name>.yml
+```
 
 # Repo-specific notes (preserved across skill updates)
 

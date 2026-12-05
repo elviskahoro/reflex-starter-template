@@ -13,6 +13,9 @@ fixtures page and checks the properties in `specification.ts`.
   actions (`fillName`, `notifyBurst`) that reach deep states quickly.
 - **Bug injection:** `?bug=counter|notifications|form|leak` breaks one fixture.
   CI requires Bombadil to catch every one, so a spec that loses its teeth fails.
+  Each bug run retries up to `ATTEMPTS` (default 3) fresh random explorations
+  rather than replaying committed traces (which rot on any fixture/spec edit),
+  so a rare unlucky miss does not turn CI red.
 - **Shrinking/reproducing:** `run.sh` shrinks the failing trace (experimental);
   reproduce with `bombadil browser test --reproduce=<trace> <url> bombadil/specification.ts`.
 

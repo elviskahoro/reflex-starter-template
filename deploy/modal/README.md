@@ -19,7 +19,7 @@ modal deploy modal_app_proxy.py    # variant 4: server + proxy
 | Question | Variant 3 (`modal_app_server.py`) | Variant 4 (`modal_app_proxy.py`) |
 | --- | --- | --- |
 | Visitors reopen old tabs or bookmarks after a couple of minutes? | No, or always via one shared link | **Yes** |
-| Own domain, or one stable address in the browser? | No | **Yes** (proxy is an `asgi_app`; untested with a real domain) |
+| Own domain, or one stable address in the browser? | No | **Yes** (proxy is an `asgi_app`; custom domain needs Modal Team/Enterprise; see below) |
 | Raw speed, or mostly static pages? | **Yes** (~0.21 s median per request) | No (~0.6 s) |
 | Many visitors holding live websockets? | **Yes** | Careful: each websocket holds one proxy call, ~100 per container, 3 containers |
 | Internal tool or demo you hand out yourself? | **Yes** | Works, slower for little gain |
@@ -49,8 +49,22 @@ modal deploy modal_app_proxy.py    # variant 4: server + proxy
   mount sibling modules); change both together.
 - The images are built from the repo root and its `uv.lock`; the export lands in `/srv`,
   the app in `/app`.
-- Not verified: custom domain, memory snapshots with Granian, many simultaneous
+- Not verified: memory snapshots with Granian, many simultaneous
   websockets on the proxy, real-device browsers.
+
+## Custom domain (variant 4)
+
+Findings from reading the code (issue #108). No live deploy was made: that needs a
+Modal Team/Enterprise workspace and a CNAME on a zone we control (e.g. a subdomain of
+`elvis.email`, Cloudflare DNS, DNS-only/unproxied so Modal can issue the certificate).
+
+- Modal side: `REFLEX_CUSTOM_DOMAINS=app.example.com modal deploy modal_app_proxy.py`
+  passes `custom_domains=` to `@modal.asgi_app`. Free/Starter plans cannot use it.
+- Host handling: `proxy_core.HOP_BY_HOP` drops the visitor's `Host` header before the
+  upstream call, so the custom hostname never reaches the Server and cannot break
+  routing there. Variant 3 has no such hook (Server URLs are `*.modal.direct`).
+- Open item: confirm in a real deploy that Reflex's baked-in API URL and the websocket
+  Origin check accept the custom hostname.
 
 ## Sandbox and agent notes
 
@@ -82,3 +96,13 @@ flags Modal's untyped decorators. The one `_state_manager` assignment keeps its 
 
 The template's reference deployments live in the repo owner's Modal workspace, without a
 custom domain.
+
+## Concurrent saves of one visitor across containers
+
+A Modal Dict has no compare-and-set, so two containers saving the same visitor
+are last-writer-wins. `tests/test_modal_state.py` reproduces a move between
+containers: container A caches the visitor's state, B saves a newer one, and A
+saves from its stale cache. Outcome: one increment is lost (the count ends one
+lower than the number of events), but the stored entry is always one writer's
+complete state, never a mix, and later containers continue from it. Sticky
+Sessions make this rare; it is not prevented.

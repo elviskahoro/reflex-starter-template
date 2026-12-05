@@ -1,4 +1,5 @@
-"""Vercel build step: export the Reflex frontend into frontend_dist/ for the Function to serve.
+# ruff: noqa: INP001  # standalone script, not a package
+"""Vercel build step: export the Reflex frontend into frontend_dist/ for the Function.
 
 The exported JS holds the backend URL, so it is built with this deployment's own origin:
 production builds use the stable project domain, previews use their unique URL.
@@ -33,9 +34,6 @@ def main() -> None:
     dist = ROOT / "frontend_dist"
     shutil.rmtree(dist, ignore_errors=True)
     shutil.copytree(ROOT / ".web" / "build" / "client", dist)
-    print(
-        f"Frontend exported to {dist} (api url: {env.get('REFLEX_API_URL', 'default')})",
-    )
 
 
 if __name__ == "__main__":

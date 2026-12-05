@@ -1,10 +1,12 @@
-"""State manager tests: real Reflex states and tokens, directory-backed blob store."""
+"""State manager tests: real Reflex states, directory-backed blob store."""
+# ruff: noqa: SLF001  # exercises private purge and adapter internals
 
 from __future__ import annotations
 
 import asyncio
+import os
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 import reflex as rx
@@ -13,9 +15,13 @@ from blob_state import (
     BlobInfo,
     DirectoryBlobStore,
     StateManagerVercelBlob,
+    VercelBlobStore,
     blob_store_from_env,
 )
 from reflex.istate.manager.token import BaseStateToken
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 class CounterState(rx.State):
@@ -88,7 +94,7 @@ def test_tokens_are_isolated(tmp_path: Path) -> None:
 
 
 def test_saves_never_overwrite_and_old_versions_are_dropped(tmp_path: Path) -> None:
-    """Each save is a new blob name; the instance removes the version it wrote before."""
+    """Each save is a new blob name; the previous version is removed."""
     store = DirectoryBlobStore(tmp_path)
 
     async def scenario() -> list[str]:
@@ -99,7 +105,8 @@ def test_saves_never_overwrite_and_old_versions_are_dropped(tmp_path: Path) -> N
         return [b.pathname for b in _blobs(store)]
 
     names = asyncio.run(scenario())
-    # One surviving version per touched state class in the tree (root + CounterState), not 4.
+    # One surviving version per touched state class in the tree (root + CounterState),
+    # not 4.
     assert 1 <= len(names) <= 2
     assert all(name.startswith(PREFIX) and name.endswith(".pkl") for name in names)
 
@@ -155,7 +162,6 @@ def test_expired_versions_are_purged(tmp_path: Path) -> None:
     assert len(_blobs(store)) == 1  # fresh blob is kept
 
     old = datetime.now(tz=UTC) - timedelta(seconds=3600)
-    import os
 
     path = tmp_path / f"{PREFIX}abc/00000000000000000001.pkl"
     os.utime(path, (old.timestamp(), old.timestamp()))
@@ -239,9 +245,7 @@ class _FakeBlobModule:
 
 
 def test_vercel_adapter_uses_the_sdk_privately_and_in_batches() -> None:
-    """The real adapter: private access, new names only, missing blob is None, 1,000 per delete."""
-    from blob_state import VercelBlobStore
-
+    """Real adapter: private access, new names, missing is None, batched deletes."""
     fake = _FakeBlobModule()
     store = VercelBlobStore.__new__(VercelBlobStore)
     store._blob = fake  # pyright: ignore[reportAttributeAccessIssue]
@@ -265,7 +269,7 @@ def test_vercel_adapter_uses_the_sdk_privately_and_in_batches() -> None:
 
 
 def test_cold_load_lists_the_store_once_per_client(tmp_path: Path) -> None:
-    """All substates of a client share one listing, so a cold load makes a single list call."""
+    """All substates of a client share one listing: one list call per cold load."""
     store = DirectoryBlobStore(tmp_path)
 
     async def scenario() -> int:
@@ -281,3 +285,84 @@ def test_cold_load_lists_the_store_once_per_client(tmp_path: Path) -> None:
         return len(calls)
 
     assert asyncio.run(scenario()) == 1
+
+
+def test_concurrent_instances_are_last_writer_wins(tmp_path: Path) -> None:
+    """Two cold instances bump one visitor from the same base: one update is lost.
+
+    Documents the measured behaviour (see deploy/vercel/CONCURRENCY.md), not a goal.
+    """
+    store = DirectoryBlobStore(tmp_path)
+
+    async def scenario() -> tuple[int, int, int]:
+        seed = _manager(store)
+        await _bump(seed, _token())
+        await seed.close()
+        a, b = _manager(store), _manager(store)  # both start from count == 1
+        results = await asyncio.gather(_bump(a, _token()), _bump(b, _token()))
+        await a.close()
+        await b.close()
+        reader = _manager(store)
+        root = await reader.get_state(_token())
+        final = (await root.get_state(CounterState)).count
+        await reader.close()
+        return results[0], results[1], final
+
+    first, second, final = asyncio.run(scenario())
+    assert (first, second) == (2, 2)  # each saw the same base
+    assert final == 2  # two bumps, one survives
+    # Newest version wins and nothing is corrupted: a single readable blob per state remains.
+
+
+def test_sequential_instances_do_not_lose_updates(tmp_path: Path) -> None:
+    """When saves do not overlap, a cold instance always starts from the latest save."""
+    store = DirectoryBlobStore(tmp_path)
+
+    async def scenario() -> int:
+        total = 0
+        for _ in range(4):
+            manager = _manager(store)
+            total = await _bump(manager, _token())
+            await manager.close()
+        return total
+
+    assert asyncio.run(scenario()) == 4
+
+
+def test_cache_can_serve_a_stale_snapshot_until_ttl(tmp_path: Path) -> None:
+    """A save on an instance without the cache leaves the shared entry stale; Blob is fresh."""
+    from blob_state import MemoryStateCache
+
+    store = DirectoryBlobStore(tmp_path)
+    cache = MemoryStateCache()
+
+    async def scenario() -> tuple[int, int, int]:
+        warm = _manager(store, cache=cache)
+        await _bump(warm, _token())  # count 1; cache is populated on first cold load
+        await warm.close()
+        primer = _manager(store, cache=cache)
+        await primer.get_state(_token())  # builds and stores the full snapshot
+        await primer.close()
+
+        no_cache = _manager(store)  # cannot reach the cache
+        await _bump(no_cache, _token())  # count 2 goes to Blob only
+        await no_cache.close()
+
+        cached = _manager(store, cache=cache)
+        stale = (await (await cached.get_state(_token())).get_state(CounterState)).count
+        await cached.close()
+
+        cache.entries.clear()  # TTL expiry
+        expired = _manager(store, cache=cache)
+        fresh = (
+            await (await expired.get_state(_token())).get_state(CounterState)
+        ).count
+        await expired.close()
+        direct = _manager(store)
+        blob = (await (await direct.get_state(_token())).get_state(CounterState)).count
+        await direct.close()
+        return stale, fresh, blob
+
+    stale, fresh, blob = asyncio.run(scenario())
+    assert stale == 1  # served from the stale cache entry
+    assert fresh == blob == 2  # after expiry, and straight from Blob, it is current

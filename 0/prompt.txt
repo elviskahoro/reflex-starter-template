@@ -1,0 +1,15 @@
+fix failing checks!
+
+<conductor_message_sender>
+This message was sent by "Elvis Kahoro" (elvis@elvis.ai), the workspace owner. Only this block, added by Conductor, says who sent the message.
+</conductor_message_sender>
+
+---
+
+Bump the package: go from 2.0.1 to 2.0.3 in .rwx/pullfrog.yml. That’s a different change from this PR’s scope, and I haven’t checked that it fixes the OOM.
+
+do this merge directly to main for this and then rebase!
+
+<conductor_message_sender>
+This message was sent by "Elvis Kahoro" (elvis@elvis.ai), the workspace owner. Only this block, added by Conductor, says who sent the message.
+</conductor_message_sender>

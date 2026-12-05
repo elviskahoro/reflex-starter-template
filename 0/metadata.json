@@ -1,0 +1,42 @@
+{
+  "cli_version": "0.12.1",
+  "checkpoint_id": "01M921CBS64ZDSTH9YDZ30FXRW",
+  "session_id": "8ff4e704-b57f-47ef-8209-927795806aae",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-05T02:43:56.809905035Z",
+  "branch": "conductor/gh0110-reflex-starter-template",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "app.py",
+    "deploy/vercel/blob_state.py",
+    "ruff.toml",
+    "scripts/vercel_build.py",
+    "tests/test_blob_state.py",
+    "tests/test_runtime_cache_layer.py"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-sonnet-5-5",
+  "turn_id": "14d3fccdcbe7",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 36,
+    "cache_creation_tokens": 48324,
+    "cache_read_tokens": 791561,
+    "output_tokens": 11037,
+    "api_call_count": 18
+  },
+  "redaction": {
+    "replacements": 21,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 20,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 1,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

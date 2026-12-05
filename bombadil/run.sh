@@ -38,10 +38,22 @@ if [[ ${rc} -eq 0 ]]; then
 fi
 echo "caught injected '${mode}' bug (exit ${rc})"
 
-# Experimental, opt-in (SHRINK=1): shrink the failing trace to a minimal
-# reproduction. Best-effort and slow when a violation replays flakily, so capped.
+# Shrink the failing trace to a minimal reproduction (SHRINK=1). `shrink`
+# replays candidate traces and is only as reliable as the replay, which can be
+# flaky (websocket timing, real-time page delays). So first check the violation
+# replays (--reproduce); only shrink if it does. Both steps are hard-capped
+# (SHRINK_TIMEOUT, default 5m, SIGKILL after 15s grace) and never fail the
+# job: catching the bug above is the assertion, shrinking is a bonus artifact.
 [[ ${SHRINK:-0} == 1 ]] || exit 0
-timeout 5m bombadil browser shrink "${extra[@]}" --trace "${out}/${mode}" \
+cap="${SHRINK_TIMEOUT:-5m}"
+if ! timeout -k 15s "${cap}" bombadil browser test "${extra[@]}" \
+	--reproduce="${out}/${mode}" --output-path="${out}/${mode}-replay" \
+	--output-path-overwrite --exit-on-violation "${url}" "${spec}"; then
+	echo "'${mode}' trace replayed (or replay timed out); proceeding to shrink"
+else
+	echo "warning: '${mode}' violation did not replay; shrink will likely stall (flaky replay)" >&2
+fi
+timeout -k 15s "${cap}" bombadil browser shrink "${extra[@]}" --trace "${out}/${mode}" \
 	--output-path="${out}/${mode}-shrunk" --output-path-overwrite "${url}" "${spec}" ||
-	echo "shrink failed (experimental, ignored)"
+	echo "shrink failed or hit the ${cap} cap (ignored)"
 exit 0

@@ -118,6 +118,17 @@ tasks:
       PYTHONUNBUFFERED: "1"
       TIME_LIMIT: 2m
 
+  # The real index page with Bombadil's default properties and actions.
+  - key: bombadil-index
+    use: [build, chrome-install, bombadil-install]
+    timeout: 20m
+    run: |
+      bombadil/serve.sh
+      bombadil/run.sh index
+    env:
+      PYTHONUNBUFFERED: "1"
+      TIME_LIMIT: 2m
+
   - key: bombadil-bug-counter
     use: [build, chrome-install, bombadil-install]
     timeout: 20m

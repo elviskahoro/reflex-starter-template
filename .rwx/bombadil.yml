@@ -107,7 +107,7 @@ tasks:
 
   # One task per scenario so they run in parallel and fail independently.
   # healthy: no violations allowed. Each bug: Bombadil MUST catch the injected
-  # defect (proves the spec still has teeth); the counter trace is also shrunk.
+  # defect (proves the spec still has teeth); each trace is also shrunk (capped, best-effort).
   - key: bombadil-healthy
     use: [build, chrome-install, bombadil-install]
     timeout: 20m
@@ -138,6 +138,7 @@ tasks:
     env:
       PYTHONUNBUFFERED: "1"
       TIME_LIMIT: 2m
+      SHRINK: "1"
 
   - key: bombadil-bug-form
     use: [build, chrome-install, bombadil-install]
@@ -148,6 +149,7 @@ tasks:
     env:
       PYTHONUNBUFFERED: "1"
       TIME_LIMIT: 2m
+      SHRINK: "1"
 
   - key: bombadil-bug-leak
     use: [build, chrome-install, bombadil-install]
@@ -158,3 +160,4 @@ tasks:
     env:
       PYTHONUNBUFFERED: "1"
       TIME_LIMIT: 2m
+      SHRINK: "1"

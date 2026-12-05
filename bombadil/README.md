@@ -22,6 +22,7 @@ fixtures page and checks the properties in `specification.ts`.
 npm install                      # @antithesishq/bombadil (types + CLI)
 bombadil/serve.sh                # needs an exported frontend in /srv and caddy; see .rwx/bombadil.yml
 bombadil/run.sh healthy          # expect no violations
+bombadil/run.sh index            # real index page (/), default properties/actions
 bombadil/run.sh counter          # expect a violation (also: notifications, form, leak)
 bombadil browser inspect bombadil-output/counter
 ```
@@ -30,7 +31,7 @@ Reflex's dev bundle renders too slowly for Bombadil, so test the exported build.
 
 ## RWX
 
-`rwx run .rwx/bombadil.yml --wait` runs `bombadil-healthy` plus one
+`rwx run .rwx/bombadil.yml --wait` runs `bombadil-healthy`, `bombadil-index` (the real `/` page, `specification-index.ts`) plus one
 `bombadil-bug-*` task per injected defect, in parallel; traces are artifacts.
 It also runs on PRs to `main`. `.rwx/sandbox.yml` is a persistent sandbox with
 Chrome and Bombadil installed (`rwx sandbox exec -- <cmd>`).

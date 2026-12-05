@@ -34,6 +34,27 @@ modal deploy modal_app_proxy.py    # variant 4: server + proxy
 - Two apps in one workspace must not share a Dict: change `app_name` in `rxconfig.py`, or set
   `REFLEX_STATE_DICT` when running `modal deploy`. Both variants of one project share the Dict on purpose.
 
+## Backend URL (`REFLEX_API_URL`)
+
+One rule for Modal and Vercel: **the exported frontend needs `REFLEX_API_URL` only when the
+backend is not on the page's own https origin.** Reflex bakes `http://localhost:8000` into the
+export by default, and its client (`getBackendURL` in `state.js`) rewrites a `localhost`
+backend host to the page's hostname, switches to `https`/`wss` and drops the port when the
+page is served over https. So a same-origin https deploy works with no variable.
+Verified in the pinned Reflex 0.10.1: `reflex_base/.templates/web/utils/state.js`
+`getBackendURL` does this for any host in `SAME_DOMAIN_HOSTNAMES`.
+
+- Modal (both variants): the page and backend share one `*.modal.run` / `*.modal.direct` /
+  proxy origin over https, so the export sets nothing. Do not add it.
+- Vercel: `scripts/vercel_build.py` sets it to the deployment's own origin anyway. That is
+  explicit and keeps working if the host is not rewritten (plain http, a non-default port,
+  a different origin); an existing `REFLEX_API_URL` still wins, e.g. for a custom domain.
+- Set it yourself at export time if the backend lives on another origin or the page is not
+  served over https.
+
+Derived from reading Reflex's client source; the Vercel notes' `localhost:8000` finding was
+not reproduced here.
+
 ## Constraints
 
 - One Granian worker (more needs Redis). Each Server, front door and proxy is capped at 3

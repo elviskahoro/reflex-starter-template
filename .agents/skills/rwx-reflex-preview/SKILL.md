@@ -45,7 +45,9 @@ re-running it; keep them in lockstep.
   (needs `run:read`). Unauthenticated requests get a 302 to cloud.rwx.com.
 - The exported frontend bakes in `http://localhost:8000` (see
   `assets/reflex-env-*.js`), so events fail ("Connection Error") on a preview.
-  The current `build` task rewrites that file to use `location.origin`. This is
+  Reflex's `getBackendURL` already rewrites a `localhost` host to the page host on
+  https, but the RWX preview proxy is not verified to take that path, so the
+  current `build` task rewrites that file to use `location.origin`. This is
   NOT documented by RWX or Reflex and an event/WebSocket round trip is still
   unverified; prefer a documented fix (`api_url` / `REFLEX_API_URL` at export)
   if the preview URL can be known at build time.

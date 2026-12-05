@@ -1,0 +1,37 @@
+{
+  "cli_version": "0.12.1",
+  "checkpoint_id": "01M921ASAR2F0SBN3VAFZH8YBE",
+  "session_id": "49aa6baf-235e-41fa-90b5-e21bd609642a",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-05T02:43:05.17328804Z",
+  "branch": "gh105-vercel-verify",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "deploy/vercel/README.md"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-sonnet-5-5",
+  "turn_id": "fde7ac63a3b7",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 10,
+    "cache_creation_tokens": 15235,
+    "cache_read_tokens": 131772,
+    "output_tokens": 1546,
+    "api_call_count": 5
+  },
+  "redaction": {
+    "replacements": 7,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 6,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 1,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

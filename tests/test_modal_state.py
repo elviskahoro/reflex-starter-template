@@ -147,3 +147,28 @@ def test_manager_requires_a_store() -> None:
     """A missing store is a clear error, not a crash later."""
     with pytest.raises(ValueError, match="needs a store"):
         StateManagerModalDict()
+
+
+def test_two_containers_saving_one_visitor_are_last_writer_wins() -> None:
+    """Without compare-and-set, a move between containers can lose an update.
+
+    Container B caches the visitor's state, container A then saves a newer one,
+    and B (still on its cached copy) saves over it. Sticky Sessions make this
+    rare, but the Dict does not prevent it.
+    """
+    store = MemoryKV()
+
+    async def scenario() -> tuple[int, int, int]:
+        a, b = _manager(store), _manager(store)
+        assert await _bump(a, _token()) == 1
+        assert await _bump(b, _token()) == SECOND_BUMP  # B loads 1 and caches it
+        assert await _bump(a, _token()) == SECOND_BUMP  # A's cache is stale: 1 -> 2
+        b_next = await _bump(b, _token())  # B's cache says 2 -> 3, overwriting A
+        fresh = await _bump(_manager(store), _token())
+        return b_next, fresh, len(store.entries)
+
+    b_next, fresh, _ = asyncio.run(scenario())
+    assert b_next == THIRD_BUMP
+    # Four bumps ran before the check, but the last save wins: the next container
+    # sees B's 3 and continues from there; A's concurrent increment is lost.
+    assert fresh == THIRD_BUMP + 1

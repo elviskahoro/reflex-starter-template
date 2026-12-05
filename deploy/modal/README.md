@@ -82,3 +82,13 @@ flags Modal's untyped decorators. The one `_state_manager` assignment keeps its 
 
 The template's reference deployments live in the repo owner's Modal workspace, without a
 custom domain.
+
+## Concurrent saves of one visitor across containers
+
+A Modal Dict has no compare-and-set, so two containers saving the same visitor
+are last-writer-wins. `tests/test_modal_state.py` reproduces a move between
+containers: container B caches the visitor's state, A saves a newer one, and B
+saves from its stale cache. Outcome: one increment is lost (the count ends one
+lower than the number of events), but the stored entry is always one writer's
+complete state, never a mix, and later containers continue from it. Sticky
+Sessions make this rare; it is not prevented.

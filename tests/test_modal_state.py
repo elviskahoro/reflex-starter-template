@@ -19,6 +19,7 @@ from reflex.istate.manager.token import BaseStateToken
 
 SECOND_BUMP = 2
 THIRD_BUMP = 3
+MAX_ENTRIES = 2
 
 
 class CounterState(rx.State):
@@ -152,8 +153,9 @@ def test_manager_requires_a_store() -> None:
 def test_two_containers_saving_one_visitor_are_last_writer_wins() -> None:
     """Without compare-and-set, a move between containers can lose an update.
 
-    Container B caches the visitor's state, container A then saves a newer one,
-    and B (still on its cached copy) saves over it. Sticky Sessions make this
+    Container A caches the visitor's state, container B then saves a newer one,
+    and A (still on its cached copy) saves a duplicate value, losing its
+    increment. Sticky Sessions make this
     rare, but the Dict does not prevent it.
     """
     store = MemoryKV()
@@ -167,7 +169,8 @@ def test_two_containers_saving_one_visitor_are_last_writer_wins() -> None:
         fresh = await _bump(_manager(store), _token())
         return b_next, fresh, len(store.entries)
 
-    b_next, fresh, _ = asyncio.run(scenario())
+    b_next, fresh, entries = asyncio.run(scenario())
+    assert 1 <= entries <= MAX_ENTRIES
     assert b_next == THIRD_BUMP
     # Four bumps ran before the check, but the last save wins: the next container
     # sees B's 3 and continues from there; A's concurrent increment is lost.

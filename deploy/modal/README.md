@@ -87,7 +87,7 @@ custom domain.
 
 A Modal Dict has no compare-and-set, so two containers saving the same visitor
 are last-writer-wins. `tests/test_modal_state.py` reproduces a move between
-containers: container B caches the visitor's state, A saves a newer one, and B
+containers: container A caches the visitor's state, B saves a newer one, and A
 saves from its stale cache. Outcome: one increment is lost (the count ends one
 lower than the number of events), but the stored entry is always one writer's
 complete state, never a mix, and later containers continue from it. Sticky

@@ -286,7 +286,7 @@ def test_cold_load_lists_the_store_once_per_client(tmp_path: Path) -> None:
 def test_concurrent_instances_are_last_writer_wins(tmp_path: Path) -> None:
     """Two cold instances bump one visitor from the same base: one update is lost.
 
-    Documents the measured behaviour (see deploy/vercel/README.md), not a goal.
+    Documents the measured behaviour (see deploy/vercel/CONCURRENCY.md), not a goal.
     """
     store = DirectoryBlobStore(tmp_path)
 

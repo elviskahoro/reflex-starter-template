@@ -1,20 +1,22 @@
-# Vercel state notes
+# Verifying the Vercel deploy in a real browser
 
-`blob_state.py` keeps Reflex client state in Vercel Blob, optionally fronted by Runtime Cache.
-Concurrency behaviour, as pinned by `tests/test_blob_state.py` (issue #106):
+Runbook for issue #105 (sibling of the Modal check in #94). `curl` only proves
+`/ping`, the page and a WebSocket handshake; state and assets need a browser.
 
-- **Blob saves are last-writer-wins.** Two Function instances that load one visitor from the
-  same base and save at the same time both succeed. The newest blob wins and the other update is
-  lost (two bumps from count 1 end at 2). Nothing is corrupted: each save is a new immutable
-  blob, and loads read the newest. Reflex's per-token lock only serializes events inside one
-  instance; a WebSocket is pinned to one instance, so overlap needs a reconnect that lands on
-  another instance while the old one is still saving.
-- **Non-overlapping saves never lose updates.** A cold instance always starts from the latest
-  blob.
-- **Runtime Cache can be stale for up to `cache_ttl` (300 s default).** A save on an instance
-  that cannot reach the cache updates only Blob; other instances keep serving the old snapshot
-  until the entry expires. After expiry, or with the cache off, loads are current. This is why
-  `REFLEX_RUNTIME_CACHE` is opt-in.
+1. Open the deployed URL in a real browser with DevTools > Network open
+   (preserve log on). Wait a few seconds for the WebSocket to connect.
+2. Change state (click the counter a few times) and reload: the value stays.
+3. Redeploy (`vercel deploy --prod` or push to the production branch), then
+   reload without clearing storage. The counter must come back: state lives in
+   Vercel Blob (`blob_state.py`), not in process memory.
+4. In the Network tab, confirm no failed (4xx/5xx/blocked) requests for
+   `/_next`, `/_static`, `/assets` or the `/_event` WebSocket.
 
-These are measured on the directory-backed store with interleaved asyncio instances, not live
-Vercel instances; Blob list/put timing on Vercel can only widen the overlap window.
+## Results
+
+| Date | Target | Browser | Outcome |
+| --- | --- | --- | --- |
+| #102 | https://elvis.email | Chrome (desktop) | Two runs, redeploy, reload, third run: counter kept (3); no failed requests. |
+
+Not yet verified: Safari, Firefox and mobile devices. Add a row per run; do
+not record a browser here that was not actually tested.

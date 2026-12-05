@@ -113,6 +113,9 @@ wrappers over the `elviskahoro/roborev` and `elviskahoro/pullfrog` packages.
 They read secret `AI_GATEWAY_API_KEY` and var `GATEWAY_MODELS` (ordered model
 waterfall) from the `code-review` RWX vault. Run roborev only via
 `rwx run .rwx/roborev.yml --wait`; never install roborev or pi locally.
+Pullfrog is CI-only: it runs as the PR gate and is never run by hand (no
+`rwx run .rwx/pullfrog.yml`). To get a verdict, push and read the PR check
+(`gh pr checks`, `rwx logs`).
 
 ## Build & Test
 

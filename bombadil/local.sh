@@ -16,7 +16,7 @@ f=$(grep -rl 'localhost:8000' /srv/assets | head -1)
 printf '%s\n' \
 	'const o=location.origin,w=o.replace(/^http/,"ws");' \
 	'var e={PING:o+"/ping",EVENT:w+"/_event",UPLOAD:o+"/_upload",AUTH_CODESPACE:o+"/auth-codespace",HEALTH:o+"/_health",ALL_ROUTES:o+"/_all_routes",TRANSPORT:"websocket",TEST_MODE:!1};export{e as t};' |
-	sudo tee "$f" >/dev/null
+	sudo tee "${f}" >/dev/null
 command -v caddy >/dev/null || { sudo apt-get update && sudo apt-get install -y --no-install-recommends caddy unzip; }
 bombadil/serve.sh
 bombadil/run.sh "${mode}"

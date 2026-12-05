@@ -1,7 +1,10 @@
-"""Vercel Function entrypoint: the Reflex backend (WebSocket events, uploads, ping) as an ASGI app.
+# ruff: noqa: SLF001  # no public Reflex hook to swap the state manager or add routes
+"""Vercel Function entrypoint: the Reflex backend as an ASGI app.
 
-The frontend is exported into frontend_dist/ by scripts/vercel_build.py at deploy time and served by
-this same Function, so it skips frontend compilation. A Function's filesystem is read-only except /tmp,
+The frontend is exported into frontend_dist/ by scripts/vercel_build.py at deploy time
+and served by
+this same Function, so it skips frontend compilation. A Function's filesystem is
+read-only except /tmp,
 so Reflex's working directories point there.
 """
 
@@ -17,8 +20,10 @@ for _d in ("deploy/vercel", "deploy/modal"):
 os.environ.setdefault("REFLEX_ENV_MODE", "prod")
 os.environ.setdefault("REFLEX_WEB_WORKDIR", "/tmp/reflex-web")  # noqa: S108  # nosec B108
 os.environ.setdefault("REFLEX_STATES_WORKDIR", "/tmp/reflex-states")  # noqa: S108  # nosec B108
-# State that outlives one Function instance: Redis (Vercel Marketplace) when REDIS_URL is set,
-# else Vercel Blob (see blob_state.py) when a Blob store is connected, else instance memory.
+# State that outlives one Function instance: Redis (Vercel Marketplace) when REDIS_URL
+# is set,
+# else Vercel Blob (see blob_state.py) when a Blob store is connected, else instance
+# memory.
 if os.environ.get("REDIS_URL"):
     os.environ.setdefault("REFLEX_STATE_MANAGER_MODE", "redis")
 else:
@@ -51,7 +56,8 @@ if not os.environ.get("REDIS_URL") and (_store := blob_store_from_env()) is not 
     # BLOB_STATE_DEBOUNCE_SECONDS to batch writes and cut Blob operations.
     reflex_app._state_manager = StateManagerVercelBlob(  # pyright: ignore[reportPrivateUsage]
         store=_store,
-        # Runtime Cache in front of Blob. Opt-in: REFLEX_RUNTIME_CACHE=vercel (see blob_state.py).
+        # Runtime Cache in front of Blob. Opt-in: REFLEX_RUNTIME_CACHE=vercel (see
+        # blob_state.py).
         cache=state_cache_from_env(),
         cache_ttl=int(os.environ.get("RUNTIME_CACHE_TTL_SECONDS", "300")),
         debug=bool(os.environ.get("BLOB_STATE_DEBUG")),
@@ -78,5 +84,6 @@ if _dist.is_dir() and reflex_app._api is not None:  # pyright: ignore[reportPriv
 
 app = reflex_app()
 if os.environ.get("REFLEX_RUNTIME_CACHE") == "vercel":
-    # Let background event tasks reach the Runtime Cache the platform attaches to each request.
+    # Let background event tasks reach the Runtime Cache the platform attaches to each
+    # request.
     app = PrimeRuntimeCache(app)

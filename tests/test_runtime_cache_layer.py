@@ -1,22 +1,32 @@
-"""Runtime Cache in front of Blob: it may only ever save Blob calls, never change the answer."""
+"""Runtime Cache in front of Blob: it may only save Blob calls, never change answers."""
+# ruff: noqa: SLF001  # exercises private adapter internals
+# ruff: noqa: ARG001, ARG002, ANN401  # fakes must match the SDK/ASGI signatures
 
 from __future__ import annotations
 
 import asyncio
 import json
-from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
+import blob_state
 import pytest
 import reflex as rx
+import vercel.cache as sdk_cache
+import vercel.cache.runtime_cache as sdk
 from blob_state import (
     CACHE_TAG,
     DirectoryBlobStore,
     MemoryStateCache,
+    PrimeRuntimeCache,
     StateManagerVercelBlob,
+    VercelRuntimeCache,
     state_cache_from_env,
 )
 from reflex.istate.manager.token import BaseStateToken
+from vercel.cache import RuntimeCacheError
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 class CounterState(rx.State):
@@ -29,6 +39,7 @@ class CountingStore(DirectoryBlobStore):
     """A directory store that records every operation."""
 
     def __init__(self, root: Path) -> None:
+        """Open the directory store and start with no recorded ops."""
         super().__init__(root)
         self.ops: list[str] = []
 
@@ -54,15 +65,18 @@ class BrokenCache(MemoryStateCache):
 
     async def get(self, key: str) -> dict[str, Any] | None:
         self.calls.append("get")
-        raise RuntimeError("cache down")
+        msg = "cache down"
+        raise RuntimeError(msg)
 
     async def set(self, key: str, value: dict[str, Any], ttl: int) -> None:
         self.calls.append("set")
-        raise RuntimeError("cache down")
+        msg = "cache down"
+        raise RuntimeError(msg)
 
     async def delete(self, key: str) -> None:
         self.calls.append("delete")
-        raise RuntimeError("cache down")
+        msg = "cache down"
+        raise RuntimeError(msg)
 
 
 def _manager(
@@ -93,7 +107,7 @@ def _key(cache: MemoryStateCache) -> str:
 
 
 def test_cold_load_from_cache_makes_no_blob_calls(tmp_path: Path) -> None:
-    """The point of the cache: a new instance finds the snapshot and never touches Blob."""
+    """A new instance finds the snapshot in cache and never touches Blob."""
     store, cache = CountingStore(tmp_path), MemoryStateCache()
 
     async def scenario() -> tuple[int, list[str]]:
@@ -132,7 +146,8 @@ def test_cache_miss_rebuilds_from_blob_and_repopulates(tmp_path: Path) -> None:
 
     count, ops, repopulated = asyncio.run(scenario())
     assert count == 1
-    assert ops.count("list") == 1 and "get" in ops
+    assert ops.count("list") == 1
+    assert "get" in ops
     assert repopulated
 
 
@@ -205,7 +220,8 @@ def test_failed_update_removes_the_entry_so_it_cannot_go_stale(tmp_path: Path) -
         real_set = cache.set
 
         async def failing_set(key: str, value: dict[str, Any], ttl: int) -> None:
-            raise RuntimeError("write failed")
+            msg = "write failed"
+            raise RuntimeError(msg)
 
         cache.set = failing_set  # type: ignore[method-assign]
         await _bump(first, _token())  # Blob gets count 2; the cache update fails
@@ -221,7 +237,7 @@ def test_failed_update_removes_the_entry_so_it_cannot_go_stale(tmp_path: Path) -
 
 
 def test_save_never_creates_a_partial_snapshot(tmp_path: Path) -> None:
-    """With no cached snapshot, a save leaves the cache empty: partial would mean wrong 'absent'."""
+    """With no cached snapshot, a save leaves the cache empty (partial is wrong)."""
     store, cache = CountingStore(tmp_path), MemoryStateCache()
 
     async def scenario() -> bool:
@@ -305,9 +321,7 @@ def test_oversized_snapshot_is_not_cached(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Runtime Cache drops items over 2 MB, so a big snapshot is skipped and the key cleared."""
-    import blob_state
-
+    """Runtime Cache drops items over 2 MB: a big snapshot is skipped, key cleared."""
     monkeypatch.setattr(blob_state, "_MAX_CACHE_BYTES", 10)
     store, cache = CountingStore(tmp_path), MemoryStateCache()
 
@@ -342,9 +356,7 @@ def test_clients_do_not_share_snapshots(tmp_path: Path) -> None:
 
 
 def test_entries_carry_the_flush_tag_and_ttl() -> None:
-    """The real adapter sends a TTL and the tag that lets one call flush every snapshot."""
-    from blob_state import VercelRuntimeCache
-
+    """The real adapter sends a TTL and the tag that flushes every snapshot."""
     sent: list[tuple[str, object, dict[str, Any] | None]] = []
 
     class FakeRuntimeCache:
@@ -372,8 +384,6 @@ def test_entries_carry_the_flush_tag_and_ttl() -> None:
 
 def test_adapter_is_strict_so_it_never_uses_the_private_fallback() -> None:
     """The SDK's silent in-memory fallback is never shared; strict mode must be on."""
-    from blob_state import VercelRuntimeCache
-
     adapter = VercelRuntimeCache()
     assert adapter._cache._strict is True  # pyright: ignore[reportPrivateUsage]
 
@@ -381,13 +391,9 @@ def test_adapter_is_strict_so_it_never_uses_the_private_fallback() -> None:
 def test_unreachable_runtime_cache_raises_instead_of_pretending(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """With no request context and nothing primed, a strict read raises; it does not fake a hit."""
-    from blob_state import VercelRuntimeCache
-    from vercel.cache import RuntimeCacheError
-
+    """With no request context and nothing primed, a strict read raises."""
     for name in ("RUNTIME_CACHE_ENDPOINT", "RUNTIME_CACHE_HEADERS"):
         monkeypatch.delenv(name, raising=False)
-    import vercel.cache.runtime_cache as sdk
 
     monkeypatch.setattr(sdk, "_cached_cache_instance", None)
     with pytest.raises(RuntimeCacheError):
@@ -398,12 +404,9 @@ def test_unreachable_runtime_cache_still_serves_state_from_blob(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The manager treats an unreachable real cache as a miss: correct answers, from Blob."""
-    from blob_state import VercelRuntimeCache
-
+    """An unreachable real cache is a miss: correct answers, from Blob."""
     for name in ("RUNTIME_CACHE_ENDPOINT", "RUNTIME_CACHE_HEADERS"):
         monkeypatch.delenv(name, raising=False)
-    import vercel.cache.runtime_cache as sdk
 
     monkeypatch.setattr(sdk, "_cached_cache_instance", None)
     store = CountingStore(tmp_path)
@@ -432,10 +435,7 @@ def test_unreachable_runtime_cache_still_serves_state_from_blob(
 def test_priming_middleware_primes_http_and_websocket_only(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """It primes while a request exists, never on lifespan, and always passes the call through."""
-    import vercel.cache as sdk_cache
-    from blob_state import PrimeRuntimeCache
-
+    """It primes during requests, never on lifespan, and always passes through."""
     primed: list[str] = []
     monkeypatch.setattr(sdk_cache, "prime_runtime_cache", lambda: primed.append("x"))
     seen: list[str] = []
@@ -458,11 +458,10 @@ def test_priming_failure_never_breaks_a_request(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """If priming raises, the request still goes through."""
-    import vercel.cache as sdk_cache
-    from blob_state import PrimeRuntimeCache
 
     def boom() -> None:
-        raise RuntimeError("no context")
+        msg = "no context"
+        raise RuntimeError(msg)
 
     monkeypatch.setattr(sdk_cache, "prime_runtime_cache", boom)
     seen: list[str] = []
@@ -475,7 +474,7 @@ def test_priming_failure_never_breaks_a_request(
 
 
 def test_cache_selection_from_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Opt-in: off by default (even on Vercel), explicit vercel or memory, errors on typos."""
+    """Opt-in: off by default, explicit vercel or memory, errors on typos."""
     for name in ("REFLEX_RUNTIME_CACHE", "VERCEL"):
         monkeypatch.delenv(name, raising=False)
     assert state_cache_from_env() is None

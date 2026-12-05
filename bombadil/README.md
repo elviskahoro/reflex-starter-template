@@ -16,7 +16,17 @@ fixtures page and checks the properties in `specification.ts`.
 - **Shrinking/reproducing:** `run.sh` shrinks the failing trace (experimental);
   reproduce with `bombadil browser test --reproduce=<trace> <url> bombadil/specification.ts`.
 
-## Run
+## Run (one command)
+
+```bash
+rwx sandbox exec -- bombadil/local.sh [healthy|counter|notifications|form|leak]
+```
+
+`local.sh` exports the frontend, serves it with Caddy, and runs Bombadil.
+Chrome is a pinned Chrome for Testing build (version and sha256 in
+`.rwx/bombadil.yml` and `.rwx/sandbox.yml`; bump both together).
+
+## Run (manual steps)
 
 ```bash
 npm install                      # @antithesishq/bombadil (types + CLI)

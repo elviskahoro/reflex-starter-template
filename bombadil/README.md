@@ -8,7 +8,9 @@ fixtures page and checks the properties in `specification.ts`.
 - **Properties:** invariants (`counterInRange`, `maxNotifications`), guarantees
   (`errorClearsOnSuccess`), liveness (`loadingEnds`, `dataAppearsAfterLoading`,
   via `eventually().within()`), and the `noResourceLeak` extra (DOM growth).
-  Default `noHttpErrorCodes` / `noUnhandledPromiseRejections` stay on.
+  Default `noHttpErrorCodes` / `noUnhandledPromiseRejections` stay on;
+  `noUncaughtExceptions` / `noConsoleErrors` are re-implemented to ignore only
+  Reflex's known SSR hydration messages (`KNOWN_NOISE`).
 - **Actions:** `weighted()` mix of default clicks/inputs/scroll plus custom
   actions (`fillName`, `notifyBurst`) that reach deep states quickly.
 - **Bug injection:** `?bug=counter|notifications|form|leak` breaks one fixture.

@@ -14,12 +14,23 @@ import {
 } from "@antithesishq/bombadil/browser/defaults/actions";
 import { noResourceLeak } from "@antithesishq/bombadil/browser/extras/resources";
 
-// Defaults kept as-is. `noUncaughtExceptions`/`noConsoleErrors` are left out:
-// Reflex's SSR emits a React hydration warning on every page (framework noise).
+// Defaults kept as-is, except `noUncaughtExceptions`/`noConsoleErrors`, which
+// are re-implemented below to ignore only Reflex's known SSR hydration noise.
 export {
   noHttpErrorCodes,
   noUnhandledPromiseRejections,
 } from "@antithesishq/bombadil/browser/defaults/properties";
+
+// Known framework noise: Reflex's SSR output triggers these React messages on
+// every page. Anything else still fails the property.
+const KNOWN_NOISE = [
+  /Hydration failed because the server rendered/i,
+  /There was an error while hydrating/i,
+  // Production (minified) builds: 418/423/425 are the hydration mismatches.
+  /Minified React error #(418|423|425)\b/,
+  /Encountered a script tag while rendering React component/i,
+];
+const isNoise = (message: string) => KNOWN_NOISE.some((re) => re.test(message));
 
 const MAX_COUNTER = 3; // web/pages/bombadil/page.py
 const MAX_NOTIFICATIONS = 5;
@@ -43,7 +54,27 @@ const submitted = text("#submitted-name");
 const loading = extract((s) => s.document.querySelector("#loading") !== null);
 const loaded = extract((s) => s.document.querySelector("#loaded") !== null);
 
+// Unexpected (non-noise) uncaught exceptions / console errors seen so far.
+const unexpectedExceptions = extract((s) =>
+  s.errors.uncaughtExceptions
+    .map((e) => `${e.text} ${e.remote_object?.description ?? ""}`)
+    .filter((m) => !isNoise(m)),
+);
+const unexpectedConsoleErrors = extract((s) =>
+  s.console
+    .filter((c) => c.level === "error")
+    .map((c) => c.args.map((a) => (typeof a === "string" ? a : JSON.stringify(a))).join(" "))
+    .filter((m) => !isNoise(m)),
+);
+
 // --- Properties -------------------------------------------------------------
+
+export const noUncaughtExceptions = always(
+  () => unexpectedExceptions.current.length === 0,
+);
+export const noConsoleErrors = always(
+  () => unexpectedConsoleErrors.current.length === 0,
+);
 
 // Invariant: counter stays within 0..MAX_COUNTER.
 export const counterInRange = always(

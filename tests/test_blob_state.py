@@ -285,3 +285,84 @@ def test_cold_load_lists_the_store_once_per_client(tmp_path: Path) -> None:
         return len(calls)
 
     assert asyncio.run(scenario()) == 1
+
+
+def test_concurrent_instances_are_last_writer_wins(tmp_path: Path) -> None:
+    """Two cold instances bump one visitor from the same base: one update is lost.
+
+    Documents the measured behaviour (see deploy/vercel/CONCURRENCY.md), not a goal.
+    """
+    store = DirectoryBlobStore(tmp_path)
+
+    async def scenario() -> tuple[int, int, int]:
+        seed = _manager(store)
+        await _bump(seed, _token())
+        await seed.close()
+        a, b = _manager(store), _manager(store)  # both start from count == 1
+        results = await asyncio.gather(_bump(a, _token()), _bump(b, _token()))
+        await a.close()
+        await b.close()
+        reader = _manager(store)
+        root = await reader.get_state(_token())
+        final = (await root.get_state(CounterState)).count
+        await reader.close()
+        return results[0], results[1], final
+
+    first, second, final = asyncio.run(scenario())
+    assert (first, second) == (2, 2)  # each saw the same base
+    assert final == 2  # two bumps, one survives
+    # Newest version wins and nothing is corrupted: a single readable blob per state remains.
+
+
+def test_sequential_instances_do_not_lose_updates(tmp_path: Path) -> None:
+    """When saves do not overlap, a cold instance always starts from the latest save."""
+    store = DirectoryBlobStore(tmp_path)
+
+    async def scenario() -> int:
+        total = 0
+        for _ in range(4):
+            manager = _manager(store)
+            total = await _bump(manager, _token())
+            await manager.close()
+        return total
+
+    assert asyncio.run(scenario()) == 4
+
+
+def test_cache_can_serve_a_stale_snapshot_until_ttl(tmp_path: Path) -> None:
+    """A save on an instance without the cache leaves the shared entry stale; Blob is fresh."""
+    from blob_state import MemoryStateCache
+
+    store = DirectoryBlobStore(tmp_path)
+    cache = MemoryStateCache()
+
+    async def scenario() -> tuple[int, int, int]:
+        warm = _manager(store, cache=cache)
+        await _bump(warm, _token())  # count 1; cache is populated on first cold load
+        await warm.close()
+        primer = _manager(store, cache=cache)
+        await primer.get_state(_token())  # builds and stores the full snapshot
+        await primer.close()
+
+        no_cache = _manager(store)  # cannot reach the cache
+        await _bump(no_cache, _token())  # count 2 goes to Blob only
+        await no_cache.close()
+
+        cached = _manager(store, cache=cache)
+        stale = (await (await cached.get_state(_token())).get_state(CounterState)).count
+        await cached.close()
+
+        cache.entries.clear()  # TTL expiry
+        expired = _manager(store, cache=cache)
+        fresh = (
+            await (await expired.get_state(_token())).get_state(CounterState)
+        ).count
+        await expired.close()
+        direct = _manager(store)
+        blob = (await (await direct.get_state(_token())).get_state(CounterState)).count
+        await direct.close()
+        return stale, fresh, blob
+
+    stale, fresh, blob = asyncio.run(scenario())
+    assert stale == 1  # served from the stale cache entry
+    assert fresh == blob == 2  # after expiry, and straight from Blob, it is current

@@ -5,7 +5,7 @@
 #   bombadil/run.sh <bug>              expect a violation (counter|notifications|form|leak)
 # Env: ORIGIN (default http://localhost:3000),
 #      OUT (default $RWX_ARTIFACTS or bombadil-output),
-#      TIME_LIMIT (default 1m), SHRINK=1 to also shrink a caught bug's trace,
+#      TIME_LIMIT (default 1m), ATTEMPTS (bug modes, default 3), SHRINK=1 to also shrink a caught bug's trace,
 #      BOMBADIL_ARGS (extra flags, default "--headless --no-sandbox").
 set -uo pipefail
 mode="${1:?usage: run.sh healthy|index|counter|notifications|form|leak}"
@@ -29,11 +29,23 @@ if [[ ${mode} == index ]]; then
 fi
 
 url="${origin}/bombadil/?bug=${mode}"
-bombadil browser test "${extra[@]}" --output-path="${out}/${mode}" \
-	--output-path-overwrite --exit-on-violation --time-limit="${limit}" "${url}" "${spec}"
-rc=$?
+# Decision (#116): retry instead of committed traces. Replaying a trace with
+# --reproduce would pin the exact page/DOM and rot on every fixture or spec
+# edit, and a trace is only as stable as Bombadil's replay. Catches take 11-193
+# actions, so a miss is rare and independent per attempt: ATTEMPTS fresh random
+# runs make a false red negligible while still failing when the spec is toothless.
+attempts="${ATTEMPTS:-3}"
+rc=0
+for ((i = 1; i <= attempts; i++)); do
+	bombadil browser test "${extra[@]}" --output-path="${out}/${mode}" \
+		--output-path-overwrite --exit-on-violation --time-limit="${limit}" "${url}" "${spec}"
+	rc=$?
+	# bombadil exits non-zero when it finds a violation: non-zero = bug caught.
+	[[ ${rc} -ne 0 ]] && break
+	echo "attempt ${i}/${attempts}: injected '${mode}' bug not caught" >&2
+done
 if [[ ${rc} -eq 0 ]]; then
-	echo "Bombadil missed the injected '${mode}' bug" >&2
+	echo "Bombadil missed the injected '${mode}' bug in ${attempts} attempts" >&2
 	exit 1
 fi
 echo "caught injected '${mode}' bug (exit ${rc})"

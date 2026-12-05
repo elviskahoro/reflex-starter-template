@@ -90,3 +90,12 @@ docker run -p 3000:3000 reflex-app
 ```
 
 Then visit `http://localhost:3000`
+
+## Backend URL (`REFLEX_API_URL`)
+
+Same rule as Modal (see `deploy/modal/README.md`, "Backend URL"): Reflex bakes
+`localhost:8000` into the export, and the browser client rewrites it to the page's host
+(https, no port) when the backend is on the same https origin. Railway serves both from
+Caddy on one origin, so no variable is needed. Set `REFLEX_API_URL` at export time only
+when the backend is on a different origin or the page is not https. Vercel
+(`scripts/vercel_build.py`) sets it per deployment as an explicit safeguard.

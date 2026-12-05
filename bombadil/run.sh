@@ -40,6 +40,7 @@ for ((i = 1; i <= attempts; i++)); do
 	bombadil browser test "${extra[@]}" --output-path="${out}/${mode}" \
 		--output-path-overwrite --exit-on-violation --time-limit="${limit}" "${url}" "${spec}"
 	rc=$?
+	# bombadil exits non-zero when it finds a violation: non-zero = bug caught.
 	[[ ${rc} -ne 0 ]] && break
 	echo "attempt ${i}/${attempts}: injected '${mode}' bug not caught" >&2
 done

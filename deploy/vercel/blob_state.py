@@ -1,43 +1,67 @@
-"""A Reflex state manager that keeps client state in Vercel Blob, fronted by Runtime Cache.
+# ruff: noqa: INP001  # deploy script dir, not a package
+"""A Reflex state manager keeping client state in Vercel Blob, behind Runtime Cache.
 
-Reflex ships three state managers: memory, disk and Redis. The disk manager already has what
-a Function needs (a per-token lock, an in-memory cache, debounced write-behind, expiry), and it
-reaches storage through exactly two methods: ``load_state`` and ``set_state_for_substate``.
-``StateManagerVercelBlob`` subclasses it and replaces only those two, so locking, touched-state
-tracking, substate handling and pickling stay Reflex's own code (``StateToken.serialize`` and
+Reflex ships three state managers: memory, disk and Redis. The disk manager already has
+what
+a Function needs (a per-token lock, an in-memory cache, debounced write-behind, expiry),
+and it
+reaches storage through exactly two methods: ``load_state`` and
+``set_state_for_substate``.
+``StateManagerVercelBlob`` subclasses it and replaces only those two, so locking,
+touched-state
+tracking, substate handling and pickling stay Reflex's own code
+(``StateToken.serialize`` and
 ``StateToken.deserialize``).
 
-Blob is the source of truth. Vercel Blob facts that shape the layout (Python SDK reference,
+Blob is the source of truth. Vercel Blob facts that shape the layout (Python SDK
+reference,
 ``vercel-blob`` 0.5+):
 
-- Reads go through the CDN cache and the Python SDK cannot bypass it, and overwrites can be
-  served stale. So a state is never overwritten: every save is a new immutable blob named
-  ``reflex-state/<client hash>/<state hash>/<time_ns>.pkl``, and a load reads the newest one found
+- Reads go through the CDN cache and the Python SDK cannot bypass it, and overwrites can
+  be
+  served stale. So a state is never overwritten: every save is a new immutable blob
+  named
+  ``reflex-state/<client hash>/<state hash>/<time_ns>.pkl``, and a load reads the newest
+  one found
   by listing. Listing is not cached.
-- Python uploads are not conditional, so two instances saving the same client at once would be
-  last-writer-wins. A WebSocket stays pinned to one instance, so this only matters right after a
-  reconnect that lands elsewhere, and Reflex's per-token lock already serializes events within
+- Python uploads are not conditional, so two instances saving the same client at once
+  would be
+  last-writer-wins. A WebSocket stays pinned to one instance, so this only matters right
+  after a
+  reconnect that lands elsewhere, and Reflex's per-token lock already serializes events
+  within
   an instance.
-- The SDK has no blob expiry, so ``_purge_expired_states`` deletes versions older than the
+- The SDK has no blob expiry, so ``_purge_expired_states`` deletes versions older than
+  the
   token expiration. It runs at most once per ``purge_interval`` seconds per instance.
 - Operations are billed.
 
-Runtime Cache (optional) only saves Blob operations on a cold load. Its documented traits are
+Runtime Cache (optional) only saves Blob operations on a cold load. Its documented
+traits are
 regional, ephemeral and evictable, so it is never the only copy:
 
-- One entry per client holds a *complete snapshot*: the newest bytes of every state stored for
-  that client. A cold load that finds it makes no Blob calls at all. A missing entry, an error, or
+- One entry per client holds a *complete snapshot*: the newest bytes of every state
+  stored for
+  that client. A cold load that finds it makes no Blob calls at all. A missing entry, an
+  error, or
   an unreadable snapshot all mean "go to Blob", which rebuilds the snapshot.
-- Every save goes to Blob first. Only then is the snapshot updated, and only if one exists (a
-  partial snapshot would wrongly say "nothing stored"). If the update fails the entry is deleted,
+- Every save goes to Blob first. Only then is the snapshot updated, and only if one
+  exists (a
+  partial snapshot would wrongly say "nothing stored"). If the update fails the entry is
+  deleted,
   and the TTL bounds anything that slips through.
-- Known gap, which is why the cache is opt-in: a save that lands on an instance with no reach to
-  the cache cannot update or delete the entry other instances hold, so those instances can serve
-  a snapshot up to ``cache_ttl`` seconds old. Blob is never stale; only the cache can be.
-- Entries carry the tag ``reflex-state``, so ``expire_tag("reflex-state")`` flushes them all, for
+- Known gap, which is why the cache is opt-in: a save that lands on an instance with no
+  reach to
+  the cache cannot update or delete the entry other instances hold, so those instances
+  can serve
+  a snapshot up to ``cache_ttl`` seconds old. Blob is never stale; only the cache can
+  be.
+- Entries carry the tag ``reflex-state``, so ``expire_tag("reflex-state")`` flushes them
+  all, for
   example after a deploy that changes state classes.
 
-Pickle is Reflex's own state format. Anyone able to write to the store can run code in the app,
+Pickle is Reflex's own state format. Anyone able to write to the store can run code in
+the app,
 exactly as with the disk and Redis managers, so keep the store private.
 """
 
@@ -49,20 +73,21 @@ import json
 import logging
 import os
 import time
-from collections.abc import Iterable
 from datetime import UTC, datetime, timedelta
 from hashlib import md5
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
 
 from reflex.istate.manager.disk import StateManagerDisk
-from reflex.istate.manager.token import TOKEN_TYPE, StateToken
 from reflex.state import BaseState
 from reflex.utils.misc import run_in_thread
 from typing_extensions import override
 
 if TYPE_CHECKING:
-    from reflex.istate.manager.token import BaseStateToken
+    from collections.abc import Iterable
+
+    from reflex.istate.manager.token import TOKEN_TYPE, BaseStateToken, StateToken
+    from starlette.types import ASGIApp, Receive, Scope, Send
 
 logger = logging.getLogger(__name__)
 
@@ -108,13 +133,14 @@ class BlobStore(Protocol):
 class VercelBlobStore:
     """``BlobStore`` backed by the Vercel Blob Python SDK (synchronous API).
 
-    Credentials resolve the way the SDK documents: on Vercel, OIDC plus ``BLOB_STORE_ID``;
+    Credentials resolve the way the SDK documents: on Vercel, OIDC plus
+    ``BLOB_STORE_ID``;
     elsewhere ``BLOB_READ_WRITE_TOKEN``. ``access`` must match the store's access mode.
     """
 
     def __init__(self, access: Literal["private", "public"] = "private") -> None:
         """Create the store handle."""
-        from vercel.blob import sync as blob
+        from vercel.blob import sync as blob  # noqa: PLC0415  # optional dep
 
         self._blob = blob
         self._access = access
@@ -202,18 +228,21 @@ class StateCache(Protocol):
 
 
 class VercelRuntimeCache:
-    """``StateCache`` on Vercel Runtime Cache (``vercel.cache.RuntimeCache``, strict mode).
+    """``StateCache`` on Vercel Runtime Cache (``RuntimeCache``, strict mode).
 
-    The SDK finds the real cache through the current *HTTP request's* context, which Reflex's
+    The SDK finds the real cache through the current *HTTP request's* context, which
+    Reflex's
     background event tasks do not have. ``PrimeRuntimeCache`` (below) calls the SDK's
-    ``prime_runtime_cache()`` while a request is in flight so later calls can reuse it. Strict
-    mode makes an unreachable cache raise ``RuntimeCacheError`` instead of silently falling back
+    ``prime_runtime_cache()`` while a request is in flight so later calls can reuse it.
+    Strict
+    mode makes an unreachable cache raise ``RuntimeCacheError`` instead of silently
+    falling back
     to the SDK's private in-memory cache, which is never shared between instances.
     """
 
     def __init__(self) -> None:
         """Create the cache handle."""
-        from vercel.cache import RuntimeCache
+        from vercel.cache import RuntimeCache  # noqa: PLC0415  # optional dep
 
         self._cache = RuntimeCache(strict=True)
 
@@ -236,20 +265,23 @@ class VercelRuntimeCache:
 class PrimeRuntimeCache:
     """ASGI middleware: remember the Runtime Cache while a request context exists.
 
-    Vercel's Python runtime attaches the cache to each request. ``prime_runtime_cache()`` stores
-    it process-wide, so work that runs later outside any request (Reflex's event processor and
-    its worker threads) can still reach it. Priming is cheap and a no-op where no cache exists.
+    Vercel's Python runtime attaches the cache to each request.
+    ``prime_runtime_cache()`` stores
+    it process-wide, so work that runs later outside any request (Reflex's event
+    processor and
+    its worker threads) can still reach it. Priming is cheap and a no-op where no cache
+    exists.
     """
 
-    def __init__(self, app: Any) -> None:
+    def __init__(self, app: ASGIApp) -> None:
         """Wrap an ASGI app."""
         self.app = app
 
-    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
-        """Prime on HTTP and WebSocket scopes, then pass everything through unchanged."""
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """Prime on HTTP and WebSocket scopes, then pass through unchanged."""
         if scope["type"] in ("http", "websocket"):
             try:
-                from vercel.cache import prime_runtime_cache
+                from vercel.cache import prime_runtime_cache  # noqa: PLC0415
 
                 prime_runtime_cache()
             except Exception:
@@ -258,7 +290,7 @@ class PrimeRuntimeCache:
 
 
 class MemoryStateCache:
-    """``StateCache`` in process memory, JSON round-tripped like the real one. Tests and offline."""
+    """``StateCache`` in process memory, JSON round-tripped. Tests and offline."""
 
     def __init__(self) -> None:
         """Start empty."""
@@ -287,7 +319,8 @@ class MemoryStateCache:
 def blob_store_from_env() -> BlobStore | None:
     """Pick a store from the environment, or None when Blob is not configured.
 
-    ``REFLEX_BLOB_LOCAL_DIR`` selects the directory store (tests, offline). Otherwise a Vercel
+    ``REFLEX_BLOB_LOCAL_DIR`` selects the directory store (tests, offline). Otherwise a
+    Vercel
     Blob store is used when ``BLOB_STORE_ID`` or ``BLOB_READ_WRITE_TOKEN`` is set.
     ``BLOB_ACCESS`` ("private" by default) must match the store's access mode.
     """
@@ -303,11 +336,14 @@ def blob_store_from_env() -> BlobStore | None:
 
 
 def state_cache_from_env() -> StateCache | None:
-    """Pick a cache from ``REFLEX_RUNTIME_CACHE``: ``vercel``, ``memory`` or ``off`` (default).
+    """Pick a cache from ``REFLEX_RUNTIME_CACHE``: ``vercel``, ``memory`` or ``off``.
 
-    It is opt-in. A cached snapshot can be stale for up to its TTL if a save lands on an instance
-    that cannot reach the cache (see the module docstring), so enable it deliberately. Outside
-    Vercel only ``memory`` is meaningful: the SDK would silently use a private in-memory cache.
+    It is opt-in. A cached snapshot can be stale for up to its TTL if a save lands on an
+    instance
+    that cannot reach the cache (see the module docstring), so enable it deliberately.
+    Outside
+    Vercel only ``memory`` is meaningful: the SDK would silently use a private in-memory
+    cache.
     """
     mode = os.environ.get("REFLEX_RUNTIME_CACHE") or "off"
     if mode == "vercel":
@@ -326,7 +362,7 @@ Snapshot = dict[str, tuple[str, bytes]]
 
 @dataclasses.dataclass
 class StateManagerVercelBlob(StateManagerDisk):
-    """Disk state manager semantics with Vercel Blob as the disk and Runtime Cache in front."""
+    """Disk state manager semantics with Vercel Blob as the disk, cache in front."""
 
     store: BlobStore = dataclasses.field(default=None)  # pyright: ignore[reportAssignmentType]
 
@@ -337,15 +373,19 @@ class StateManagerVercelBlob(StateManagerDisk):
     # Minimum seconds between expiry sweeps on one instance.
     purge_interval: float = 3600.0
 
-    # Log where each client's snapshot came from (cache or blob). Warning level, because Vercel
+    # Log where each client's snapshot came from (cache or blob). Warning level, because
+    # Vercel
     # drops INFO from Python Functions.
     debug: bool = False
 
     _last_version: dict[str, str] = dataclasses.field(default_factory=dict, init=False)
-    # Older versions seen while building a snapshot, deleted only after the newest one has been
-    # read back successfully (state folder -> pathnames). Never delete a fallback on trust.
+    # Older versions seen while building a snapshot, deleted only after the newest one
+    # has been
+    # read back successfully (state folder -> pathnames). Never delete a fallback on
+    # trust.
     _stale: dict[str, list[str]] = dataclasses.field(default_factory=dict, init=False)
-    # client folder -> (monotonic time, snapshot); shared by the substate loads of one cold start.
+    # client folder -> (monotonic time, snapshot); shared by the substate loads of one
+    # cold start.
     _snapshots: dict[str, tuple[float, Snapshot]] = dataclasses.field(
         default_factory=dict,
         init=False,
@@ -356,13 +396,12 @@ class StateManagerVercelBlob(StateManagerDisk):
     def _cache_problem(self, message: str) -> None:
         """Log a cache failure at warning level once per instance, then quietly."""
         if self._cache_warned:
-            logger.debug(message, exc_info=True)
+            logger.debug(message)
         else:
             self._cache_warned = True
             logger.warning(
                 "%s (further cache problems on this instance are logged at debug)",
                 message,
-                exc_info=True,
             )
 
     @override
@@ -371,10 +410,12 @@ class StateManagerVercelBlob(StateManagerDisk):
         if self.store is None:
             msg = "StateManagerVercelBlob needs a store"
             raise ValueError(msg)
-        # Postpone the first sweep by a full interval so a cold start does not list the store.
+        # Postpone the first sweep by a full interval so a cold start does not list the
+        # store.
         self._last_purge = time.time()
 
-    # ---- naming -----------------------------------------------------------------------------
+    # ---- naming
+    # -----------------------------------------------------------------------------
 
     @staticmethod
     def _client_hash(token: StateToken[Any]) -> str:
@@ -399,7 +440,8 @@ class StateManagerVercelBlob(StateManagerDisk):
     def _cache_key(cls, token: StateToken[Any]) -> str:
         return f"{CACHE_TAG}:{cls._client_hash(token)}"
 
-    # ---- snapshot: cache first, Blob as the source of truth -----------------------------------
+    # ---- snapshot: cache first, Blob as the source of truth
+    # -----------------------------------
 
     @staticmethod
     def _encode(snapshot: Snapshot) -> dict[str, Any]:
@@ -421,13 +463,14 @@ class StateManagerVercelBlob(StateManagerDisk):
                 state: (entry["p"], base64.b64decode(entry["d"]))
                 for state, entry in value["states"].items()
             }
-        except Exception:
+        except Exception:  # noqa: BLE001
             return None
 
     def _build_snapshot_sync(self, token: StateToken[Any]) -> Snapshot:
-        """Blocking: one list of the client's folder, then the newest blob of every state.
+        """Blocking: list the client's folder, then fetch each state's newest blob.
 
-        Older versions are remembered in ``_stale``, not deleted: the newest might be unreadable.
+        Older versions are remembered in ``_stale``, not deleted: the newest might be
+        unreadable.
         """
         by_state: dict[str, list[BlobInfo]] = {}
         for blob in self.store.list(self._client_prefix(token)):
@@ -462,7 +505,7 @@ class StateManagerVercelBlob(StateManagerDisk):
                 cached = await self.cache.get(self._cache_key(token))
                 snapshot = None if cached is None else self._decode(cached)
                 source = "cache"
-            except Exception:
+            except Exception:  # noqa: BLE001
                 self._cache_problem("Runtime Cache read failed; using Blob")
         if snapshot is None:
             source = "blob"
@@ -479,7 +522,7 @@ class StateManagerVercelBlob(StateManagerDisk):
         return snapshot
 
     async def _cache_store(self, token: StateToken[Any], snapshot: Snapshot) -> None:
-        """Best effort: write the snapshot, or delete the entry so it can never be stale."""
+        """Best effort: write the snapshot, or delete the entry (never stale)."""
         if self.cache is None:
             return
         key = self._cache_key(token)
@@ -489,11 +532,11 @@ class StateManagerVercelBlob(StateManagerDisk):
                 await self.cache.delete(key)
                 return
             await self.cache.set(key, value, self.cache_ttl)
-        except Exception:
+        except Exception:  # noqa: BLE001
             self._cache_problem("Runtime Cache write failed; dropping the entry")
             try:
                 await self.cache.delete(key)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 self._cache_problem(
                     "Runtime Cache delete failed; TTL will expire the entry",
                 )
@@ -504,7 +547,7 @@ class StateManagerVercelBlob(StateManagerDisk):
         pathname: str,
         data: bytes,
     ) -> None:
-        """After Blob has the new version, fold it into the cached snapshot if one exists."""
+        """After Blob has the new version, fold it into the cached snapshot."""
         if self.cache is None:
             return
         key = self._cache_key(token)
@@ -512,22 +555,24 @@ class StateManagerVercelBlob(StateManagerDisk):
             cached = await self.cache.get(key)
             snapshot = None if cached is None else self._decode(cached)
             if snapshot is None:
-                return  # unknown completeness; leave it absent so the next cold load rebuilds
+                # Unknown completeness: leave absent so the next cold load rebuilds.
+                return
             snapshot[self._state_hash(token)] = (pathname, data)
             await self._cache_store(token, snapshot)
-        except Exception:
+        except Exception:  # noqa: BLE001
             self._cache_problem("Runtime Cache update failed; dropping the entry")
             try:
                 await self.cache.delete(key)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 self._cache_problem(
                     "Runtime Cache delete failed; TTL will expire the entry",
                 )
 
-    # ---- Blob ----------------------------------------------------------------------------------
+    # ---- Blob
+    # ----------------------------------------------------------------------------------
 
     def _load_sync(self, token: StateToken[TOKEN_TYPE]) -> TOKEN_TYPE | None:
-        """Blocking slow path: newest *readable* version of one state, straight from Blob."""
+        """Blocking slow path: newest *readable* version of one state, from Blob."""
         versions = sorted(
             self.store.list(self._token_prefix(token)),
             key=lambda b: b.pathname,
@@ -556,7 +601,7 @@ class StateManagerVercelBlob(StateManagerDisk):
             logger.warning("Could not delete old state blobs", exc_info=True)
 
     def _save_sync(self, substate_token: StateToken[Any], data: bytes) -> str:
-        """Blocking save: write a new version, then drop the one this instance wrote before."""
+        """Blocking save: write a new version, drop this instance's previous one."""
         prefix = self._token_prefix(substate_token)
         pathname = f"{prefix}{time.time_ns():020d}.pkl"
         self.store.put(pathname, data)
@@ -566,11 +611,12 @@ class StateManagerVercelBlob(StateManagerDisk):
             self._delete_quietly([previous])
         return pathname
 
-    # ---- Reflex's two storage methods ----------------------------------------------------------
+    # ---- Reflex's two storage methods
+    # ----------------------------------------------------------
 
     @override
     async def load_state(self, token: StateToken[TOKEN_TYPE]) -> TOKEN_TYPE | None:
-        """Load a state: from the client's snapshot, falling back to Blob if it cannot be read."""
+        """Load a state from the client's snapshot, falling back to Blob."""
         entry = (await self._snapshot(token)).get(self._state_hash(token))
         if entry is None:
             return None  # the snapshot is complete, so nothing is stored for this state

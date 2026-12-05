@@ -55,15 +55,27 @@ tasks:
       bash "${script}" "bun-v1.4.3"
       echo "$HOME/.bun/bin" >> $RWX_ENV/PATH
 
-  # Bombadil drives a real Chrome. Not version-pinned (Google only serves latest).
+  # Bombadil drives a real Chrome. Pinned Chrome for Testing build (checksum
+  # verified) so a Chrome update cannot change results silently; bump the
+  # version and sha256 together, deliberately.
   - key: chrome-install
     run: |
       set -euo pipefail
-      deb="$(mktemp --suffix=.deb)"
-      trap 'rm -f "${deb}"' EXIT
-      curl -fsSL https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o "${deb}"
+      ver=158.0.8127.107
+      zip="$(mktemp --suffix=.zip)"
+      trap 'rm -f "${zip}"' EXIT
+      curl -fsSL "https://storage.googleapis.com/chrome-for-testing-public/${ver}/linux64/chrome-linux64.zip" -o "${zip}"
+      echo "6cd5523dce2a8fe69e1578f36602afcee2ddda3d89ca8030abe25d60929353f7  ${zip}" | sha256sum -c -
       sudo apt-get update
-      sudo apt-get install -y --no-install-recommends "${deb}"
+      sudo apt-get install -y --no-install-recommends unzip ca-certificates fonts-liberation \
+        libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libcairo2 libcups2t64 libdbus-1-3 \
+        libdrm2 libgbm1 libglib2.0-0t64 libnspr4 libnss3 libpango-1.0-0 libx11-6 libxcb1 \
+        libxcomposite1 libxdamage1 libxext6 libxfixes3 libxkbcommon0 libxrandr2
+      sudo rm -rf /opt/chrome
+      sudo mkdir -p /opt/chrome
+      sudo unzip -q "${zip}" -d /opt/chrome
+      sudo ln -sf /opt/chrome/chrome-linux64/chrome /usr/local/bin/google-chrome
+      google-chrome --version
 
   - key: bombadil-install
     run: |
@@ -107,13 +119,24 @@ tasks:
 
   # One task per scenario so they run in parallel and fail independently.
   # healthy: no violations allowed. Each bug: Bombadil MUST catch the injected
-  # defect (proves the spec still has teeth); the counter trace is also shrunk.
+  # defect (proves the spec still has teeth); each trace is also shrunk (capped, best-effort).
   - key: bombadil-healthy
     use: [build, chrome-install, bombadil-install]
     timeout: 20m
     run: |
       bombadil/serve.sh
       bombadil/run.sh healthy
+    env:
+      PYTHONUNBUFFERED: "1"
+      TIME_LIMIT: 2m
+
+  # The real index page with Bombadil's default properties and actions.
+  - key: bombadil-index
+    use: [build, chrome-install, bombadil-install]
+    timeout: 20m
+    run: |
+      bombadil/serve.sh
+      bombadil/run.sh index
     env:
       PYTHONUNBUFFERED: "1"
       TIME_LIMIT: 2m
@@ -138,6 +161,7 @@ tasks:
     env:
       PYTHONUNBUFFERED: "1"
       TIME_LIMIT: 2m
+      SHRINK: "1"
 
   - key: bombadil-bug-form
     use: [build, chrome-install, bombadil-install]
@@ -148,6 +172,7 @@ tasks:
     env:
       PYTHONUNBUFFERED: "1"
       TIME_LIMIT: 2m
+      SHRINK: "1"
 
   - key: bombadil-bug-leak
     use: [build, chrome-install, bombadil-install]
@@ -158,3 +183,4 @@ tasks:
     env:
       PYTHONUNBUFFERED: "1"
       TIME_LIMIT: 2m
+      SHRINK: "1"

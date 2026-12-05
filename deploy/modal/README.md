@@ -41,6 +41,8 @@ backend is not on the page's own https origin.** Reflex bakes `http://localhost:
 export by default, and its client (`getBackendURL` in `state.js`) rewrites a `localhost`
 backend host to the page's hostname, switches to `https`/`wss` and drops the port when the
 page is served over https. So a same-origin https deploy works with no variable.
+Verified in the pinned Reflex 0.10.1: `reflex_base/.templates/web/utils/state.js`
+`getBackendURL` does this for any host in `SAME_DOMAIN_HOSTNAMES`.
 
 - Modal (both variants): the page and backend share one `*.modal.run` / `*.modal.direct` /
   proxy origin over https, so the export sets nothing. Do not add it.

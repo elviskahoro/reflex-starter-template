@@ -12,6 +12,21 @@ Runbook for issue #105 (sibling of the Modal check in #94). `curl` only proves
 4. In the Network tab, confirm no failed (4xx/5xx/blocked) requests for
    `/_next`, `/_static`, `/assets` or the `/_event` WebSocket.
 
+## Backend URL rule (issue #109)
+
+One rule for every deploy target: **the exported frontend must reach the backend on its
+own origin.** Reflex bakes `api_url` (default `http://localhost:8000`) into the export.
+Reflex's `getBackendURL` (`.templates/web/utils/state.js`) rewrites a `localhost`-style
+host to the page's hostname at runtime and, on https, drops the port, so a same-origin
+https deploy works with the default and needs no `REFLEX_API_URL`. That rewrite is why
+the Modal image runs a plain `reflex export --frontend-only`.
+
+Vercel is also same-origin, but `scripts/vercel_build.py` sets `REFLEX_API_URL` per deployment (production domain or the preview's `VERCEL_URL`; an explicit project env var wins) so the URL is explicit and never depends on the runtime rewrite.
+
+Set `REFLEX_API_URL` at build time only when the backend is NOT at the page's
+origin (different host or port). The checked behaviour comes from Reflex 0.6.x source;
+re-check `state.js` after a Reflex upgrade (pinned 0.10.1 not inspected here).
+
 ## Results
 
 | Date | Target | Browser | Outcome |

@@ -52,6 +52,21 @@ modal deploy modal_app_proxy.py    # variant 4: server + proxy
 - Not verified: memory snapshots with Granian, many simultaneous
   websockets on the proxy, real-device browsers.
 
+## Backend URL rule (issue #109)
+
+One rule for every deploy target: **the exported frontend must reach the backend on its
+own origin.** Reflex bakes `api_url` (default `http://localhost:8000`) into the export.
+Reflex's `getBackendURL` (`.templates/web/utils/state.js`) rewrites a `localhost`-style
+host to the page's hostname at runtime and, on https, drops the port, so a same-origin
+https deploy works with the default and needs no `REFLEX_API_URL`. That rewrite is why
+the Modal image runs a plain `reflex export --frontend-only`.
+
+Modal serves frontend and backend from one https origin (variant 3 via `server_entry.py`, variant 4 via the proxy), so it relies on the rewrite.
+
+Set `REFLEX_API_URL` at build time only when the backend is NOT at the page's
+origin (different host or port). The checked behaviour comes from Reflex 0.6.x source;
+re-check `state.js` after a Reflex upgrade (pinned 0.10.1 not inspected here).
+
 ## Custom domain (variant 4)
 
 Findings from reading the code (issue #108). No live deploy was made: that needs a

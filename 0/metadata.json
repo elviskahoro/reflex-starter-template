@@ -1,0 +1,37 @@
+{
+  "cli_version": "0.12.1",
+  "checkpoint_id": "01M9PHE73MBTQD22JSR4F79CXJ",
+  "session_id": "0ef1cfa5-4a18-4ca0-b8d8-e1a46eddd8a4",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-13T01:49:23.55850796Z",
+  "branch": "pullfrog-latest-2.1.4",
+  "checkpoints_count": 1,
+  "files_touched": [
+    ".rwx/pullfrog.yml"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-sonnet-5-5",
+  "turn_id": "d0077d9dafe5",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 6,
+    "cache_creation_tokens": 17985,
+    "cache_read_tokens": 73145,
+    "output_tokens": 1221,
+    "api_call_count": 3
+  },
+  "redaction": {
+    "replacements": 13,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 12,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 1,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

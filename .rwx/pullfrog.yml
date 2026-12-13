@@ -51,7 +51,9 @@ tasks:
 
   - key: pullfrog
     use: code
-    call: elviskahoro/pullfrog 2.0.3
+    # Intent: always use latest, do not pin. RWX requires an explicit version, so
+    # bump to the newest published one (`rwx packages list`) whenever it changes.
+    call: elviskahoro/pullfrog 2.1.4
     with:
       repository: elviskahoro/reflex-starter-template
       pr: ${{ init.pr }}

@@ -36,7 +36,7 @@ PLACEHOLDER = "YOUR-WORKSPACE--YOUR-APP-proxy.us-east.modal.run"
 def _send(req: urllib.request.Request) -> dict[str, object]:
     """Send a request to the fixed https Cloudflare API; return the JSON payload."""
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310
+        with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310  # nosec B310
             return json.load(resp)
     except urllib.error.HTTPError as err:
         return json.load(err)
@@ -136,7 +136,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     _ = parser.add_argument("host", help="public hostname, e.g. app.example.com")
     _ = parser.add_argument(
-        "--origin", help="proxy *.modal.run host (skips the Modal deploy)"
+        "--origin",
+        help="proxy *.modal.run host (skips the Modal deploy)",
     )
     args = parser.parse_args()
     token = os.environ.get("CLOUDFLARE_API_TOKEN")
@@ -168,7 +169,8 @@ def main() -> None:
     print("dns: ok")
 
     detail = cast(
-        "dict[str, dict[str, str]]", cf("GET", f"/zones/{zone_id}", token)["result"]
+        "dict[str, dict[str, str]]",
+        cf("GET", f"/zones/{zone_id}", token)["result"],
     )
     upload_worker(detail["account"]["id"], token, origin)
     print("worker: ok")

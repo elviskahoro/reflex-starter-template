@@ -27,12 +27,13 @@ import time
 from playwright.sync_api import sync_playwright
 
 SESSION_EXPIRY_S = 130
+HTTP_ERROR_STATUS = 400
 MARKER = re.compile(r"Request #1 processed")
 
 
 def _modal(*args: str) -> str:
     return subprocess.run(  # noqa: S603
-        ["modal", *args],  # noqa: S607
+        [sys.executable, "-m", "modal", *args],
         capture_output=True,
         text=True,
         check=True,
@@ -47,6 +48,7 @@ def _stop_containers(app_name: str) -> None:
 
 
 def main() -> int:
+    """Run the check and return a process exit code."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("url")
     ap.add_argument("app_name")
@@ -63,7 +65,7 @@ def main() -> int:
         page = browser.new_page()
         page.on(
             "response",
-            lambda r: failed.append((r.status, r.url)) if r.status >= 400 else None,
+            lambda r: failed.append((r.status, r.url)) if r.status >= HTTP_ERROR_STATUS else None,
         )
         page.goto(args.url, timeout=120_000)
         page.get_by_role("button", name="Run demo").click(timeout=120_000)

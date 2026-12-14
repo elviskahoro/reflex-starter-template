@@ -39,9 +39,15 @@ def _token(ident: str = "client-1") -> BaseStateToken:
     return BaseStateToken(ident=ident, cls=rx.State)
 
 
-async def _bump(manager: StateManagerVercelBlob, token: BaseStateToken) -> int:
+async def _bump(
+    manager: StateManagerVercelBlob,
+    token: BaseStateToken,
+    loaded: asyncio.Barrier | None = None,
+) -> int:
     async with manager.modify_state(token) as root:
         counter = await root.get_state(CounterState)
+        if loaded is not None:
+            await loaded.wait()  # every instance has loaded before any saves
         counter.count += 1
         return counter.count
 
@@ -299,7 +305,10 @@ def test_concurrent_instances_are_last_writer_wins(tmp_path: Path) -> None:
         await _bump(seed, _token())
         await seed.close()
         a, b = _manager(store), _manager(store)  # both start from count == 1
-        results = await asyncio.gather(_bump(a, _token()), _bump(b, _token()))
+        loaded = asyncio.Barrier(2)  # force the overlap; gather alone is timing-dependent
+        results = await asyncio.gather(
+            _bump(a, _token(), loaded), _bump(b, _token(), loaded)
+        )
         await a.close()
         await b.close()
         reader = _manager(store)

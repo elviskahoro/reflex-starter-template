@@ -474,13 +474,16 @@ def test_priming_failure_never_breaks_a_request(
 
 
 def test_cache_selection_from_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Opt-in: off by default, explicit vercel or memory, errors on typos."""
+    """On by default on Vercel, off elsewhere; explicit modes; errors on typos."""
     for name in ("REFLEX_RUNTIME_CACHE", "VERCEL"):
         monkeypatch.delenv(name, raising=False)
     assert state_cache_from_env() is None
 
     monkeypatch.setenv("VERCEL", "1")
-    assert state_cache_from_env() is None  # being on Vercel does not turn it on
+    assert type(state_cache_from_env()).__name__ == "VercelRuntimeCache"
+    monkeypatch.setenv("REFLEX_RUNTIME_CACHE", "off")
+    assert state_cache_from_env() is None
+    monkeypatch.delenv("REFLEX_RUNTIME_CACHE")
 
     monkeypatch.setenv("REFLEX_RUNTIME_CACHE", "vercel")
     assert type(state_cache_from_env()).__name__ == "VercelRuntimeCache"

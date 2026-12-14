@@ -3,7 +3,7 @@
 # pullfrog-approval. Run it before pushing:
 #   rwx run .rwx/roborev.yml --wait
 # It reviews local work (committed or not) against origin/main with the model in
-# .roborev.toml (pi + Vercel AI Gateway, model waterfall from the code-review vault) and fails when roborev reports findings.
+# .roborev.toml (pi + Vercel AI Gateway, models from the code-review vault: primary first, outage fallbacks after) and fails when roborev reports findings.
 # The logic lives in the elviskahoro/roborev package (rwx-packages/roborev).
 on:
   cli:

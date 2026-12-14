@@ -43,6 +43,7 @@ from blob_state import (  # noqa: E402
     PrimeRuntimeCache,
     StateManagerVercelBlob,
     blob_store_from_env,
+    runtime_cache_mode,
     state_cache_from_env,
 )
 from frontend_files import FrontendFiles  # noqa: E402
@@ -56,8 +57,8 @@ if not os.environ.get("REDIS_URL") and (_store := blob_store_from_env()) is not 
     # BLOB_STATE_DEBOUNCE_SECONDS to batch writes and cut Blob operations.
     reflex_app._state_manager = StateManagerVercelBlob(  # pyright: ignore[reportPrivateUsage]
         store=_store,
-        # Runtime Cache in front of Blob. Opt-in: REFLEX_RUNTIME_CACHE=vercel (see
-        # blob_state.py).
+        # Runtime Cache in front of Blob. On by default on Vercel;
+        # REFLEX_RUNTIME_CACHE=off disables it (see blob_state.py).
         cache=state_cache_from_env(),
         cache_ttl=int(os.environ.get("RUNTIME_CACHE_TTL_SECONDS", "300")),
         debug=bool(os.environ.get("BLOB_STATE_DEBUG")),
@@ -83,7 +84,7 @@ if _dist.is_dir() and reflex_app._api is not None:  # pyright: ignore[reportPriv
     )
 
 app = reflex_app()
-if os.environ.get("REFLEX_RUNTIME_CACHE") == "vercel":
+if runtime_cache_mode() == "vercel":
     # Let background event tasks reach the Runtime Cache the platform attaches to each
     # request.
     app = PrimeRuntimeCache(app)

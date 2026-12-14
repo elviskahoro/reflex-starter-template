@@ -14,7 +14,7 @@ Concurrency behaviour, as pinned by `tests/test_blob_state.py` (issue #106):
 - **Runtime Cache can be stale for up to `cache_ttl` (300 s default).** A save on an instance
   that cannot reach the cache updates only Blob; other instances keep serving the old snapshot
   until the entry expires. After expiry, or with the cache off, loads are current. This is why
-  `REFLEX_RUNTIME_CACHE` is opt-in.
+  `REFLEX_RUNTIME_CACHE=off` disables it (on by default on Vercel).
 
 These are measured on the directory-backed store with interleaved asyncio instances, not live
 Vercel instances; Blob list/put timing on Vercel can only widen the overlap window.

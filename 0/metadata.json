@@ -1,0 +1,41 @@
+{
+  "cli_version": "0.12.1",
+  "checkpoint_id": "01M9V6NKNNAZECRWABGH4PT9Y3",
+  "session_id": "6cf7d64f-4025-4650-b930-82aa85e3f559",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-14T21:17:22.103976662Z",
+  "branch": "conductor/reflex-starter-template-issue-140",
+  "checkpoints_count": 2,
+  "save_step_count": 1,
+  "files_touched": [
+    ".rwx/pullfrog.yml"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-sonnet-5-5",
+  "turn_id": "5460a2c21949",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 32,
+    "cache_creation_tokens": 33651,
+    "cache_read_tokens": 570460,
+    "output_tokens": 4816,
+    "api_call_count": 16
+  },
+  "redaction": {
+    "replacements": 24,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 21,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 3,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 2
+  }
+}

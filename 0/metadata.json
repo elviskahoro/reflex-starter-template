@@ -1,0 +1,42 @@
+{
+  "cli_version": "0.12.1",
+  "checkpoint_id": "01M9V6VM1YVP6X116F702EJAEA",
+  "session_id": "8a9a137d-e4e8-4483-b05d-c6a4fdd5bc78",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-14T21:20:38.964087927Z",
+  "branch": "conductor/reflex-starter-template-issue-132",
+  "checkpoints_count": 1,
+  "save_step_count": 1,
+  "files_touched": [
+    ".rwx/roborev.yml",
+    "AGENTS.md"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-sonnet-5-5",
+  "turn_id": "fda23b9160f6",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 16,
+    "cache_creation_tokens": 30445,
+    "cache_read_tokens": 242431,
+    "output_tokens": 2859,
+    "api_call_count": 8
+  },
+  "redaction": {
+    "replacements": 14,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 12,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 2,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 1
+  }
+}

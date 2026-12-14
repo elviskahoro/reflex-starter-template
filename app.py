@@ -57,8 +57,8 @@ if not os.environ.get("REDIS_URL") and (_store := blob_store_from_env()) is not 
     # BLOB_STATE_DEBOUNCE_SECONDS to batch writes and cut Blob operations.
     reflex_app._state_manager = StateManagerVercelBlob(  # pyright: ignore[reportPrivateUsage]
         store=_store,
-        # Runtime Cache in front of Blob. On by default on Vercel; REFLEX_RUNTIME_CACHE=off
-        # disables it (see blob_state.py).
+        # Runtime Cache in front of Blob. On by default on Vercel;
+        # REFLEX_RUNTIME_CACHE=off disables it (see blob_state.py).
         cache=state_cache_from_env(),
         cache_ttl=int(os.environ.get("RUNTIME_CACHE_TTL_SECONDS", "300")),
         debug=bool(os.environ.get("BLOB_STATE_DEBUG")),

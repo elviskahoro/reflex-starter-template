@@ -338,8 +338,8 @@ def blob_store_from_env() -> BlobStore | None:
 def runtime_cache_mode() -> str:
     """The resolved ``REFLEX_RUNTIME_CACHE`` mode: ``vercel``, ``memory`` or ``off``.
 
-    On by default on Vercel (``VERCEL`` set); off elsewhere, where the SDK would silently
-    use a private in-memory cache. Set ``REFLEX_RUNTIME_CACHE=off`` to disable. A cached
+    On by default on Vercel (``VERCEL`` set); off elsewhere, where the SDK would
+    silently use a private in-memory cache. Set ``REFLEX_RUNTIME_CACHE=off`` to disable. A cached
     snapshot can be stale for up to its TTL if a save lands on an instance that cannot
     reach the cache (see the module docstring).
     """

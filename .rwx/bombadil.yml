@@ -91,6 +91,19 @@ tasks:
   # the baked-in localhost:8000 API URL); keep in lockstep so RWX's cache is reused.
   - key: reflex-export
     use: [code, deps, bun-install]
+    filter:
+      - bombadil/**
+      - web/**
+      - assets/**
+      - app.py
+      - rxconfig.py
+      - pyproject.toml
+      - uv.lock
+      - reflex.lock
+      - package.json
+      - package-lock.json
+      - Caddyfile
+      - .rwx/bombadil.yml
     run: |
       uv run reflex init
       uv run reflex export --frontend-only
@@ -122,6 +135,19 @@ tasks:
   # defect (proves the spec still has teeth); each trace is also shrunk (capped, best-effort).
   - key: bombadil-healthy
     use: [build, chrome-install, bombadil-install]
+    filter:
+      - bombadil/**
+      - web/**
+      - assets/**
+      - app.py
+      - rxconfig.py
+      - pyproject.toml
+      - uv.lock
+      - reflex.lock
+      - package.json
+      - package-lock.json
+      - Caddyfile
+      - .rwx/bombadil.yml
     timeout: 20m
     run: |
       bombadil/serve.sh
@@ -133,6 +159,19 @@ tasks:
   # The real index page with Bombadil's default properties and actions.
   - key: bombadil-index
     use: [build, chrome-install, bombadil-install]
+    filter:
+      - bombadil/**
+      - web/**
+      - assets/**
+      - app.py
+      - rxconfig.py
+      - pyproject.toml
+      - uv.lock
+      - reflex.lock
+      - package.json
+      - package-lock.json
+      - Caddyfile
+      - .rwx/bombadil.yml
     timeout: 20m
     run: |
       bombadil/serve.sh
@@ -143,6 +182,19 @@ tasks:
 
   - key: bombadil-bug-counter
     use: [build, chrome-install, bombadil-install]
+    filter:
+      - bombadil/**
+      - web/**
+      - assets/**
+      - app.py
+      - rxconfig.py
+      - pyproject.toml
+      - uv.lock
+      - reflex.lock
+      - package.json
+      - package-lock.json
+      - Caddyfile
+      - .rwx/bombadil.yml
     timeout: 20m
     run: |
       bombadil/serve.sh
@@ -154,6 +206,19 @@ tasks:
 
   - key: bombadil-bug-notifications
     use: [build, chrome-install, bombadil-install]
+    filter:
+      - bombadil/**
+      - web/**
+      - assets/**
+      - app.py
+      - rxconfig.py
+      - pyproject.toml
+      - uv.lock
+      - reflex.lock
+      - package.json
+      - package-lock.json
+      - Caddyfile
+      - .rwx/bombadil.yml
     timeout: 20m
     run: |
       bombadil/serve.sh
@@ -165,6 +230,19 @@ tasks:
 
   - key: bombadil-bug-form
     use: [build, chrome-install, bombadil-install]
+    filter:
+      - bombadil/**
+      - web/**
+      - assets/**
+      - app.py
+      - rxconfig.py
+      - pyproject.toml
+      - uv.lock
+      - reflex.lock
+      - package.json
+      - package-lock.json
+      - Caddyfile
+      - .rwx/bombadil.yml
     timeout: 20m
     run: |
       bombadil/serve.sh
@@ -176,6 +254,19 @@ tasks:
 
   - key: bombadil-bug-leak
     use: [build, chrome-install, bombadil-install]
+    filter:
+      - bombadil/**
+      - web/**
+      - assets/**
+      - app.py
+      - rxconfig.py
+      - pyproject.toml
+      - uv.lock
+      - reflex.lock
+      - package.json
+      - package-lock.json
+      - Caddyfile
+      - .rwx/bombadil.yml
     timeout: 20m
     run: |
       bombadil/serve.sh

@@ -1,0 +1,39 @@
+{
+  "cli_version": "0.12.1",
+  "checkpoint_id": "01M9V5X69RF3GEGA24TB50E9QM",
+  "session_id": "510bc52b-d8d9-417d-a0b0-b1251e21c4c8",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-14T21:04:03.673637466Z",
+  "branch": "w-2189/modal-request-redirect-tradeoff",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "deploy/modal/deploy_cloudflare_front.py"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-sonnet-5-5",
+  "turn_id": "cda5a4973790",
+  "checkpoint_transcript_start": 159,
+  "transcript_lines_at_start": 159,
+  "compact_transcript_start": 17,
+  "token_usage": {
+    "input_tokens": 4,
+    "cache_creation_tokens": 1249,
+    "cache_read_tokens": 112374,
+    "output_tokens": 1202,
+    "api_call_count": 2
+  },
+  "redaction": {
+    "replacements": 29,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 28,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 1,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

@@ -24,7 +24,7 @@ import subprocess
 import sys
 import time
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Response, sync_playwright
 
 SESSION_EXPIRY_S = 130
 HTTP_ERROR_STATUS = 400
@@ -63,10 +63,12 @@ def main() -> int:
             args=["--no-sandbox"],
         )
         page = browser.new_page()
-        page.on(
-            "response",
-            lambda r: failed.append((r.status, r.url)) if r.status >= HTTP_ERROR_STATUS else None,
-        )
+
+        def record(r: Response) -> None:
+            if r.status >= HTTP_ERROR_STATUS:
+                failed.append((r.status, r.url))
+
+        page.on("response", record)
         page.goto(args.url, timeout=120_000)
         page.get_by_role("button", name="Run demo").click(timeout=120_000)
         # The text can sit in a collapsed block, so wait for it to exist, not show.

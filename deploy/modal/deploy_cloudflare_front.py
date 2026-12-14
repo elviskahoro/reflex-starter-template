@@ -18,6 +18,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import urllib.error
@@ -30,6 +31,15 @@ HERE = Path(__file__).resolve().parent
 API = "https://api.cloudflare.com/client/v4"
 WORKER_NAME = "modal-proxy-front"
 PLACEHOLDER = "YOUR-WORKSPACE--YOUR-APP-proxy.us-east.modal.run"
+
+
+def _send(req: urllib.request.Request) -> dict[str, object]:
+    """Send a request to the fixed https Cloudflare API; return the JSON payload."""
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310
+            return json.load(resp)
+    except urllib.error.HTTPError as err:
+        return json.load(err)
 
 
 def cf(
@@ -49,11 +59,7 @@ def cf(
             "Content-Type": "application/json",
         },
     )
-    try:
-        with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310
-            payload = json.load(resp)
-    except urllib.error.HTTPError as err:
-        payload = json.load(err)
+    payload = _send(req)
     if not payload.get("success"):
         msgs = [e.get("message") for e in payload.get("errors", [])]
         sys.exit(f"Cloudflare {method} {path} failed: {msgs}")
@@ -96,21 +102,20 @@ def upload_worker(account: str, token: str, origin: str) -> None:
             "Content-Type": f"multipart/form-data; boundary={boundary}",
         },
     )
-    try:
-        with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310
-            payload = json.load(resp)
-    except urllib.error.HTTPError as err:
-        payload = json.load(err)
+    payload = _send(req)
     if not payload.get("success"):
-        sys.exit(
-            f"Worker upload failed: {[e.get('message') for e in payload['errors']]}"
-        )
+        errors = cast("list[dict[str, str]]", payload.get("errors", []))
+        sys.exit(f"Worker upload failed: {[e.get('message') for e in errors]}")
 
 
 def modal_deploy() -> str:
     """Deploy the proxy and return its ``*.modal.run`` host."""
     proc = subprocess.run(  # noqa: S603
-        ["modal", "deploy", str(HERE / "modal_app_proxy.py")],
+        [
+            shutil.which("modal") or "modal",
+            "deploy",
+            str(HERE / "modal_app_proxy.py"),
+        ],
         capture_output=True,
         text=True,
         check=False,

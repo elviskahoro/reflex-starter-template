@@ -1,0 +1,42 @@
+{
+  "cli_version": "0.12.1",
+  "checkpoint_id": "01M9V87G1BMFQXKPRQNJQANAXJ",
+  "session_id": "46b2df64-514f-4758-8eb8-de19becfc17b",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-14T21:44:38.470719368Z",
+  "branch": "conductor/reflex-starter-template-issue-94-v3",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "scripts/verify_modal_state.py"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-sonnet-5-5",
+  "turn_id": "1fb6dec12a16",
+  "checkpoint_transcript_start": 353,
+  "transcript_lines_at_start": 353,
+  "compact_transcript_start": 47,
+  "token_usage": {
+    "input_tokens": 8,
+    "cache_creation_tokens": 1998,
+    "cache_read_tokens": 279132,
+    "output_tokens": 1104,
+    "api_call_count": 4
+  },
+  "redaction": {
+    "replacements": 41,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 35,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 6,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 5
+  }
+}

@@ -305,9 +305,10 @@ def test_concurrent_instances_are_last_writer_wins(tmp_path: Path) -> None:
         await _bump(seed, _token())
         await seed.close()
         a, b = _manager(store), _manager(store)  # both start from count == 1
-        loaded = asyncio.Barrier(2)  # force the overlap; gather alone is timing-dependent
+        loaded = asyncio.Barrier(2)  # force the overlap
         results = await asyncio.gather(
-            _bump(a, _token(), loaded), _bump(b, _token(), loaded)
+            _bump(a, _token(), loaded),
+            _bump(b, _token(), loaded),
         )
         await a.close()
         await b.close()

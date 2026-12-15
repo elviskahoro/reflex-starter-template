@@ -110,8 +110,8 @@ frontend's baked-in `localhost:8000` API URL is patched in the build step
 
 `.rwx/roborev.yml` (dispatch-only) and `.rwx/pullfrog.yml` (PR gate) are thin
 wrappers over the `elviskahoro/roborev` and `elviskahoro/pullfrog` packages.
-They read secret `AI_GATEWAY_API_KEY` and var `GATEWAY_MODELS` (ordered model
-waterfall) from the `code-review` RWX vault. Run roborev only via
+They read secret `AI_GATEWAY_API_KEY` and var `GATEWAY_MODELS` (primary model first,
+outage fallbacks after; avoid `nemotron-3.5-lightning-free` and `beam-free`) from the `code-review` RWX vault. Run roborev only via
 `rwx run .rwx/roborev.yml --wait`; never install roborev or pi locally.
 Pullfrog is CI-only: it runs as the PR gate and is never run by hand (no
 `rwx run .rwx/pullfrog.yml`). To get a verdict, push and read the PR check

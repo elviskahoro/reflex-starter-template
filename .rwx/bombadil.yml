@@ -136,6 +136,7 @@ tasks:
   - key: bombadil-healthy
     use: [build, chrome-install, bombadil-install]
     filter:
+      - .venv/**
       - bombadil/**
       - web/**
       - assets/**
@@ -160,6 +161,7 @@ tasks:
   - key: bombadil-index
     use: [build, chrome-install, bombadil-install]
     filter:
+      - .venv/**
       - bombadil/**
       - web/**
       - assets/**
@@ -183,6 +185,7 @@ tasks:
   - key: bombadil-bug-counter
     use: [build, chrome-install, bombadil-install]
     filter:
+      - .venv/**
       - bombadil/**
       - web/**
       - assets/**
@@ -207,6 +210,7 @@ tasks:
   - key: bombadil-bug-notifications
     use: [build, chrome-install, bombadil-install]
     filter:
+      - .venv/**
       - bombadil/**
       - web/**
       - assets/**
@@ -231,6 +235,7 @@ tasks:
   - key: bombadil-bug-form
     use: [build, chrome-install, bombadil-install]
     filter:
+      - .venv/**
       - bombadil/**
       - web/**
       - assets/**
@@ -255,6 +260,7 @@ tasks:
   - key: bombadil-bug-leak
     use: [build, chrome-install, bombadil-install]
     filter:
+      - .venv/**
       - bombadil/**
       - web/**
       - assets/**

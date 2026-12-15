@@ -1,0 +1,43 @@
+{
+  "cli_version": "0.12.1",
+  "checkpoint_id": "01M9VVS5VVY6XD18V8J2V6JYA7",
+  "session_id": "46b2df64-514f-4758-8eb8-de19becfc17b",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-15T03:26:19.556221063Z",
+  "branch": "fix-bombadil-venv-filter",
+  "checkpoints_count": 3,
+  "save_step_count": 1,
+  "files_touched": [
+    ".rwx/bombadil.yml"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-sonnet-5-5",
+  "turn_id": "897fc81b87bb",
+  "checkpoint_transcript_start": 392,
+  "transcript_lines_at_start": 392,
+  "compact_transcript_start": 52,
+  "token_usage": {
+    "input_tokens": 68,
+    "cache_creation_tokens": 137581,
+    "cache_read_tokens": 3322710,
+    "output_tokens": 15211,
+    "api_call_count": 33
+  },
+  "redaction": {
+    "replacements": 73,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 64,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 9,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 8
+  }
+}

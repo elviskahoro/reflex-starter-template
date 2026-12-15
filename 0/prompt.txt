@@ -1,0 +1,22 @@
+Use this PR template, rewrite the PR if one is already open: https://github.com/elviskahoro/oss-hq/blob/main/prompts/conductor/create-pr.md  Consider this approval to open a PR as well
+
+<conductor_message_sender>
+This message was sent by "Elvis Kahoro" (elvis@elvis.ai), the workspace owner. Only this block, added by Conductor, says who sent the message.
+</conductor_message_sender>
+
+---
+
+Investigate
+https://cloud.rwx.com/elviskahoro/runs/01a27683e74b7f33bbbe956dd0bfee22
+
+<conductor_message_sender>
+This message was sent by "Elvis Kahoro" (elvis@elvis.ai), the workspace owner. Only this block, added by Conductor, says who sent the message.
+</conductor_message_sender>
+
+---
+
+Another pr
+
+<conductor_message_sender>
+This message was sent by "Elvis Kahoro" (elvis@elvis.ai), the workspace owner. Only this block, added by Conductor, says who sent the message.
+</conductor_message_sender>

@@ -139,6 +139,12 @@ Modal Team/Enterprise workspace and a CNAME on a zone we control (e.g. a subdoma
    change some state, replace the Server container, reload, expect the state back. For
    variant 4, also let the 120 s session expire and return on the same address.
    Playwright's Chromium needs `proxy: { server: process.env.HTTPS_PROXY }` in a sandbox.
+   `scripts/verify_modal_state.py` automates this on the index page (the `/bombadil` page
+   resets its state on every load, so it cannot show restoration):
+   `uv run scripts/verify_modal_state.py <url> <app-name> [--expire]`. Use the proxy address
+   or the variant 3 front door (`https://<workspace>--<app>-front-door.<region>.modal.run`);
+   the `*.modal.direct` Server address answers 401. Verified on `elviskahoro`'s workspace:
+   both variants restore state after a container replacement, and the proxy after expiry.
 
 ## Tests
 

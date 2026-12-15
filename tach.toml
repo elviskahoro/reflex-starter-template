@@ -79,6 +79,8 @@ exclude = [
   "httpx",
   "starlette",
   "websockets",
+  # scripts/verify_modal_state.py is a standalone PEP 723 script (own inline deps).
+  "playwright",
 ]
 
 # Default-deny new packages instead of folding their imports into a parent module.

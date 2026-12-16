@@ -4,12 +4,12 @@
 # ///
 """Browser check that Reflex state survives moving to a different Vercel instance.
 
-Loads deployment A, clicks "Run demo", copies the browser's session storage (which holds
-the Reflex client token) to deployment B (a different deployment, so a cold instance
-with empty memory but the same Blob store), loads B and expects "Request #1 processed"
-to be restored (from Blob or Runtime Cache) with no response of status 400 or above. Preview deployments
-sit behind Deployment Protection, so pass a bypass secret (``--bypass`` or
-``VERCEL_BYPASS``). Needs Google Chrome (``--chrome``).
+Loads deployment A, clicks "Run demo", copies the browser's session storage (which
+holds the Reflex client token) to deployment B (a different deployment, so a cold
+instance with empty memory but the same Blob store), loads B and expects "Request #1
+processed" to be restored (from Blob or Runtime Cache) with no response of status 400 or
+above. Preview deployments sit behind Deployment Protection, so pass a bypass secret
+(``--bypass`` or ``VERCEL_BYPASS``). Needs Google Chrome (``--chrome``).
 
 Usage::
 

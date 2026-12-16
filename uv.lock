@@ -2329,7 +2329,7 @@ requires-dist = [
     { name = "reflex", specifier = "==0.10.1" },
     { name = "reflex-components-core", specifier = "==0.10.1" },
     { name = "vercel", specifier = ">=0.5" },
-    { name = "vercel-dict", specifier = ">=0.1.0" },
+    { name = "vercel-dict", specifier = ">=0.1.1" },
 ]
 
 [package.metadata.requires-dev]
@@ -2601,14 +2601,14 @@ wheels = [
 
 [[package]]
 name = "vercel-dict"
-version = "0.1.0"
+version = "0.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "vercel" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f4/f0/b8674a5eb9cca728865b68813946a996a38daaf1ceffaa2638b7bf8080c2/vercel_dict-0.1.0.tar.gz", hash = "sha256:bfbc1152a4233574d1a92c8ad38d25245dcb2a133d146f33da8aa9f9ea0d2ade", size = 16680, upload-time = "2026-12-16T15:52:43.045Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ba/9e/4032b642d6d038e7d554b49fd9a4334c35c4b14d3fd0258ffeae810f37e8/vercel_dict-0.1.1.tar.gz", hash = "sha256:e3a116fbb37dec78e6067002eeb81b8733a48e25acf145d2bb3fed5ac476d389", size = 17681, upload-time = "2026-12-16T16:17:11.265Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ff/18/36443aeab9a3aa75e6769e045f94c22692b3cde5b9ee142502832d96263b/vercel_dict-0.1.0-py3-none-any.whl", hash = "sha256:55d605623adce5cf69ad6206420a487351e67c5eaff2aac2ff20fea0aff943af", size = 20658, upload-time = "2026-12-16T15:52:41.73Z" },
+    { url = "https://files.pythonhosted.org/packages/b4/1c/68a16f235d4caffce8783fedeedc42f64b8e688ca8b157d8a72c89bb4f0a/vercel_dict-0.1.1-py3-none-any.whl", hash = "sha256:902d40bcd461bbc6ebe36e2722cfaaf7b9925dbd55925a94267e4079adae9722", size = 21701, upload-time = "2026-12-16T16:17:10.355Z" },
 ]
 
 [[package]]

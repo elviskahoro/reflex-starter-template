@@ -53,6 +53,9 @@ from vercel_dict.reflex_state import (  # noqa: E402
 
 from web.web import app as reflex_app  # noqa: E402
 
+# The manager is `vercel_dict.reflex_state` (PyPI `vercel-dict`); it shares Blob/cache
+# classes with `vercel_dict.Dict` but stores its own `reflex-state/...` pickles. See
+# deploy/vercel/README.md.
 if not os.environ.get("REDIS_URL") and (_store := blob_store_from_env()) is not None:
     # A Function can be frozen between events, so write through by default; raise
     # BLOB_STATE_DEBOUNCE_SECONDS to batch writes and cut Blob operations.

@@ -12,6 +12,33 @@ Runbook for issue #105 (sibling of the Modal check in #94). `curl` only proves
 4. In the Network tab, confirm no failed (4xx/5xx/blocked) requests for
    `/_next`, `/_static`, `/assets` or the `/_event` WebSocket.
 
+## Where the state manager comes from, and how it relates to `Dict`
+
+The Blob state manager is not in this repo. It is `vercel_dict.reflex_state` from the
+PyPI package [`vercel-dict`](https://pypi.org/project/vercel-dict/) (`pyproject.toml`
+dependency; source in `elviskahoro/vercel-dict`, `packages/vercel-dict`). `app.py` swaps
+it in for Reflex's default manager when a Blob store is connected.
+
+The same package also ships `vercel_dict.Dict`, a `modal.Dict`-like store. This app does
+not use `Dict`; the two share code but **not** data:
+
+| | `Dict` | `StateManagerVercelBlob` (used here) |
+| --- | --- | --- |
+| Stores | your key/value data | Reflex client state |
+| Blob names | `vercel-dict/<dict>/<key hash>/<time>.bin` | `reflex-state/<client>/<state>/<time_ns>.pkl` |
+| Value format | JSON | pickle (Reflex's format) |
+| Cache entry | one per key | one per client (snapshot of all its states) |
+| Env switches | `VERCEL_DICT_CACHE`, `VERCEL_DICT_LOCAL_DIR` | `REFLEX_RUNTIME_CACHE`, `REFLEX_BLOB_LOCAL_DIR`, `BLOB_STATE_*` |
+
+Shared: only the Blob store classes and the Runtime Cache wrapper. The state manager is
+not built on `Dict` keys because a Reflex client has many substates; the per-client
+snapshot loads them all in one cache read instead of one lookup each. Keep the Blob store
+private (`reflex-state/` holds pickles).
+
+Changing the manager means changing the `vercel-dict` package (release a new version,
+bump the dependency here), not a file in this repo. `scripts/verify_vercel_state.py`
+checks the whole path on a real deployment.
+
 ## Backend URL rule (issue #109)
 
 One rule for every deploy target: **the exported frontend must reach the backend on its

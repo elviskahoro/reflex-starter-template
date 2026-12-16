@@ -1,0 +1,7 @@
+u merged to main right!
+yes fix this too:
+Want me to bump to 0.1.1 and tag it, then bump the starter’s dependency to match?
+
+<conductor_message_sender>
+This message was sent by "Elvis Kahoro" (elvis@elvis.ai), the workspace owner. Only this block, added by Conductor, says who sent the message.
+</conductor_message_sender>

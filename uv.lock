@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -11,6 +11,9 @@ resolution-markers = [
 [options]
 exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
 exclude-newer-span = "P7D"
+
+[options.exclude-newer-package]
+vercel-dict = "2026-12-17T00:00:00Z"
 
 [[package]]
 name = "aiohappyeyeballs"
@@ -2305,6 +2308,7 @@ dependencies = [
     { name = "reflex" },
     { name = "reflex-components-core" },
     { name = "vercel" },
+    { name = "vercel-dict" },
 ]
 
 [package.dev-dependencies]
@@ -2325,6 +2329,7 @@ requires-dist = [
     { name = "reflex", specifier = "==0.10.1" },
     { name = "reflex-components-core", specifier = "==0.10.1" },
     { name = "vercel", specifier = ">=0.5" },
+    { name = "vercel-dict", specifier = ">=0.1.0" },
 ]
 
 [package.metadata.requires-dev]
@@ -2592,6 +2597,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/56/4e/2c838d5d96e30aaebc254f1b66421e45127579994d5e5e2aaab516c19735/vercel_cache-0.8.0.tar.gz", hash = "sha256:427dc669dc3bd98c44a004100e43875990941dedc9321e8a9df3d32ad72e140c", size = 9881, upload-time = "2026-11-13T19:10:49.211Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8a/fb/0a2bda95e91ab705c20477300b44aa40c4db3e1654a3bad1905a22f91e07/vercel_cache-0.8.0-py3-none-any.whl", hash = "sha256:9739ebb519c3f954a029a32bf344c1cb14a66f960f7a40797343328b29f6e041", size = 10348, upload-time = "2026-11-13T19:10:48.413Z" },
+]
+
+[[package]]
+name = "vercel-dict"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "vercel" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f4/f0/b8674a5eb9cca728865b68813946a996a38daaf1ceffaa2638b7bf8080c2/vercel_dict-0.1.0.tar.gz", hash = "sha256:bfbc1152a4233574d1a92c8ad38d25245dcb2a133d146f33da8aa9f9ea0d2ade", size = 16680, upload-time = "2026-12-16T15:52:43.045Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ff/18/36443aeab9a3aa75e6769e045f94c22692b3cde5b9ee142502832d96263b/vercel_dict-0.1.0-py3-none-any.whl", hash = "sha256:55d605623adce5cf69ad6206420a487351e67c5eaff2aac2ff20fea0aff943af", size = 20658, upload-time = "2026-12-16T15:52:41.73Z" },
 ]
 
 [[package]]

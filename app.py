@@ -12,7 +12,7 @@ import os
 import sys
 from pathlib import Path as _Path
 
-# blob_state lives in deploy/vercel and frontend_files is shared with the Modal deploy.
+# frontend_files is shared with the Modal deploy (vercel_dict is a PyPI package).
 for _d in ("deploy/vercel", "deploy/modal"):
     sys.path.insert(0, str(_Path(__file__).parent / _d))
 
@@ -22,7 +22,8 @@ os.environ.setdefault("REFLEX_WEB_WORKDIR", "/tmp/reflex-web")  # noqa: S108  # 
 os.environ.setdefault("REFLEX_STATES_WORKDIR", "/tmp/reflex-states")  # noqa: S108  # nosec B108
 # State that outlives one Function instance: Redis (Vercel Marketplace) when REDIS_URL
 # is set,
-# else Vercel Blob (see blob_state.py) when a Blob store is connected, else instance
+# else Vercel Blob (see vercel_dict.reflex_state) when a Blob store is connected, else
+# instance
 # memory.
 if os.environ.get("REDIS_URL"):
     os.environ.setdefault("REFLEX_STATE_MANAGER_MODE", "redis")
@@ -39,7 +40,7 @@ if os.environ.get(
 
 from pathlib import Path  # noqa: E402
 
-from blob_state import (  # noqa: E402
+from vercel_dict.reflex_state import (  # noqa: E402
     PrimeRuntimeCache,
     StateManagerVercelBlob,
     blob_store_from_env,
@@ -58,7 +59,7 @@ if not os.environ.get("REDIS_URL") and (_store := blob_store_from_env()) is not 
     reflex_app._state_manager = StateManagerVercelBlob(  # pyright: ignore[reportPrivateUsage]
         store=_store,
         # Runtime Cache in front of Blob. On by default on Vercel;
-        # REFLEX_RUNTIME_CACHE=off disables it (see blob_state.py).
+        # REFLEX_RUNTIME_CACHE=off disables it (see vercel_dict.reflex_state).
         cache=state_cache_from_env(),
         cache_ttl=int(os.environ.get("RUNTIME_CACHE_TTL_SECONDS", "300")),
         debug=bool(os.environ.get("BLOB_STATE_DEBUG")),

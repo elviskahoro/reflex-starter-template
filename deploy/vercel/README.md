@@ -8,7 +8,7 @@ Runbook for issue #105 (sibling of the Modal check in #94). `curl` only proves
 2. Change state (click the counter a few times) and reload: the value stays.
 3. Redeploy (`vercel deploy --prod` or push to the production branch), then
    reload without clearing storage. The counter must come back: state lives in
-   Vercel Blob (`blob_state.py`), not in process memory.
+   Vercel Blob (`vercel_dict.reflex_state` (PyPI `vercel-dict`)), not in process memory.
 4. In the Network tab, confirm no failed (4xx/5xx/blocked) requests for
    `/_next`, `/_static`, `/assets` or the `/_event` WebSocket.
 

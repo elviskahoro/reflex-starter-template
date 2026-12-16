@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 import reflex as rx
-from blob_state import (
+from vercel_dict.reflex_state import (
     PREFIX,
     BlobInfo,
     DirectoryBlobStore,
@@ -341,7 +341,7 @@ def test_sequential_instances_do_not_lose_updates(tmp_path: Path) -> None:
 
 def test_cache_can_serve_a_stale_snapshot_until_ttl(tmp_path: Path) -> None:
     """A save on an instance without the cache leaves the shared entry stale; Blob is fresh."""
-    from blob_state import MemoryStateCache
+    from vercel_dict.reflex_state import MemoryStateCache
 
     store = DirectoryBlobStore(tmp_path)
     cache = MemoryStateCache()

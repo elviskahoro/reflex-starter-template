@@ -8,12 +8,12 @@ import asyncio
 import json
 from typing import TYPE_CHECKING, Any
 
-import blob_state
+from vercel_dict import reflex_state as blob_state
 import pytest
 import reflex as rx
 import vercel.cache as sdk_cache
 import vercel.cache.runtime_cache as sdk
-from blob_state import (
+from vercel_dict.reflex_state import (
     CACHE_TAG,
     DirectoryBlobStore,
     MemoryStateCache,

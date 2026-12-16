@@ -1,6 +1,6 @@
 # Vercel state notes
 
-`blob_state.py` keeps Reflex client state in Vercel Blob, optionally fronted by Runtime Cache.
+`vercel_dict.reflex_state` keeps Reflex client state in Vercel Blob, optionally fronted by Runtime Cache.
 Concurrency behaviour, as pinned by `tests/test_blob_state.py` (issue #106):
 
 - **Blob saves are last-writer-wins.** Two Function instances that load one visitor from the

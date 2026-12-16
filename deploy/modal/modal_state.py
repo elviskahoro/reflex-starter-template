@@ -12,7 +12,7 @@ methods: ``load_state`` and ``set_state_for_substate``.
 ``StateManagerModalDict`` subclasses it and replaces only those two, so locking,
 touched-state tracking, substate handling and pickling stay Reflex's own code
 (``StateToken.serialize`` and ``StateToken.deserialize``). This is the Modal
-counterpart of ``reflex-vercel/blob_state.py``, and it is much smaller because a
+counterpart of ``vercel_dict.reflex_state``, and it is much smaller because a
 Modal Dict is a key-value store, not an object store behind a CDN:
 
 - One key per state, overwritten in place. There are no immutable versions, no

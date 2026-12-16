@@ -1,0 +1,6 @@
+explain this:
+Shared with the Dict: The state manager shares the Blob stores and cache plumbing with Dict. Reflex client state itself keeps its own reflex-state/<client>/<state>/<time_ns>.pkl layout, not Dict keys.
+
+<conductor_message_sender>
+This message was sent by "Elvis Kahoro" (elvis@elvis.ai), the workspace owner. Only this block, added by Conductor, says who sent the message.
+</conductor_message_sender>

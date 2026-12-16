@@ -1,0 +1,45 @@
+{
+  "cli_version": "0.12.1",
+  "checkpoint_id": "01M9ZSJ7WPNREJY30TRM05DJ8B",
+  "session_id": "4adcb170-b06c-4d07-9dc2-8a49f5160274",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-16T16:04:33.589205842Z",
+  "branch": "main",
+  "checkpoints_count": 20,
+  "files_touched": [
+    "app.py",
+    "scripts/verify_vercel_state.py",
+    "tests/test_blob_state.py",
+    "tests/test_runtime_cache_layer.py"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-sonnet-5-5",
+  "turn_id": "c0b57574e490",
+  "checkpoint_transcript_start": 1780,
+  "transcript_lines_at_start": 1780,
+  "compact_transcript_start": 267,
+  "token_usage": {
+    "input_tokens": 14,
+    "cache_creation_tokens": 5950,
+    "cache_read_tokens": 2356029,
+    "output_tokens": 3997,
+    "api_call_count": 7
+  },
+  "redaction": {
+    "replacements": 177,
+    "layers": {
+      "betterleaks": 11,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 96,
+      "credentialed_uri": 0,
+      "entropy": 51,
+      "key_context": 21,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 20
+  }
+}

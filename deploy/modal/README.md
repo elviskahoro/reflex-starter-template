@@ -31,28 +31,60 @@ modal deploy modal_app_proxy.py    # variant 4: server + proxy
   Variant 4: share the proxy address; it starts a new session and retries once.
 - Both read and write the same Dict, so a visitor's state follows them between variants.
 - No per-visitor state needed: either works; prefer variant 3 and drop `REFLEX_STATE_DICT`.
-- Custom domain (variant 4 only), Team or Enterprise plan required:
-  1. Register the domain at `modal.com/settings/custom-domains`. Pick the region the proxy
-     runs in (see its `*.modal.run` URL, e.g. `us-east`), not `Default`: a mismatch gives a 404
-     `invalid function call`.
-  2. Create the CNAME Modal shows (e.g. `app` -> `cname.us-east.modal.domains`).
-  3. `REFLEX_CUSTOM_DOMAINS=app.example.com modal deploy modal_app_proxy.py`.
-  Skipping step 1 fails the deploy with `Registered domain matching ... not found`.
-- Custom domain without the Team plan: put a Cloudflare Worker in front of the proxy
-  (`cloudflare_worker.js`). Verified on `app.<zone>` with Cloudflare Free: page load, a
-  websocket (`/_event`) and a request after the 120 s session expiry all worked.
-  One command does it all (re-runnable): deploys the proxy, then creates the proxied
-  `CNAME`, the Worker (with `ORIGIN` filled in) and the route `app.<zone>/*`:
 
-  ```bash
-  export CLOUDFLARE_API_TOKEN=...   # Zone:DNS:Edit, Zone:Read, Workers Scripts:Edit, Workers Routes:Edit
-  uv run --with "modal[api-proxy-support]" python deploy/modal/deploy_cloudflare_front.py app.example.com
-  ```
+## Custom domain: pick a path (variant 4 only)
 
-  Add `--origin <proxy>.modal.run` to skip the Modal deploy. First request takes ~20 s.
-  The zone must already be on Cloudflare; the token only sees zones it was granted.
-  An Origin Rule that rewrites the Host header is not available on Free; the Worker is.
-  Adds one more hop; the `*.modal.run` address keeps working.
+Modal routes a request by its `Host` header. It only accepts its own `*.modal.run` host
+or a domain registered on your Modal workspace. So a custom domain needs one of three
+things. Pick by plan; do not mix them on one hostname.
+
+| Path | You need | Code to maintain | Extra hop | Status |
+| --- | --- | --- | --- | --- |
+| **A. Modal native** (`custom_domains=`) | Modal **Team** or Enterprise | none | no | Documented, not yet live-tested |
+| **B. Cloudflare Worker** | Any Cloudflare plan (Free works), zone on Cloudflare | `cloudflare_worker.js` | yes | **Verified** (Free: page, websocket, post-expiry request) |
+| **C. Cloudflare Origin Rule** (Host override) | Cloudflare **Enterprise** zone | none | yes | **Cannot be tested on Free**: the API answers `not entitled to use the HostHeader override`. Cloudflare docs: Host/SNI/resolve overrides are Enterprise only |
+
+Decision for agents and humans:
+1. Modal Team plan available? Use **A**.
+2. Else, domain on Cloudflare (any plan)? Use **B**. Paying for Cloudflare Pro/Business
+   does not unlock C.
+3. Enterprise Cloudflare zone and you want no Worker code? **C** (untested here).
+4. None of these? Use the `*.modal.run` address.
+
+### A. Modal native (Team or Enterprise)
+
+1. Register the domain at `modal.com/settings/custom-domains`. Pick the region the proxy
+   runs in (see its `*.modal.run` URL, e.g. `us-east`), not `Default`: a mismatch gives a 404
+   `invalid function call`.
+2. Create the CNAME Modal shows (e.g. `app` -> `cname.us-east.modal.domains`), DNS-only
+   (unproxied) so Modal can issue the certificate.
+3. `REFLEX_CUSTOM_DOMAINS=app.example.com modal deploy modal_app_proxy.py`.
+
+Skipping step 1 fails the deploy with `Registered domain matching ... not found`.
+
+### B. Cloudflare Worker (works on Free)
+
+One re-runnable command deploys the proxy, then creates the proxied `CNAME`, the Worker
+(`cloudflare_worker.js`, `ORIGIN` filled in) and the route `app.<zone>/*`. The Worker
+rewrites the URL hostname to the `*.modal.run` host, so `fetch()` sends the `Host` Modal
+expects; websocket upgrades pass through.
+
+```bash
+export CLOUDFLARE_API_TOKEN=...   # Zone:DNS:Edit, Zone:Read, Workers Scripts:Edit, Workers Routes:Edit
+uv run --with "modal[api-proxy-support]" python deploy/modal/deploy_cloudflare_front.py app.example.com
+```
+
+Add `--origin <proxy>.modal.run` to skip the Modal deploy. First request takes ~20 s.
+The zone must already be on Cloudflare; the token only sees zones it was granted.
+The `*.modal.run` address keeps working.
+
+### C. Cloudflare Origin Rule (Enterprise only, untested)
+
+A proxied `CNAME` to the `*.modal.run` host plus an Origin Rule (phase
+`http_request_origin`, action `route`) with `host_header` set to that host, and the SNI
+override set to match. Needs Enterprise: on Free the API rejects it. Not implemented in
+`deploy_cloudflare_front.py`.
+
 - Two apps in one workspace must not share a Dict: change `app_name` in `rxconfig.py`, or set
   `REFLEX_STATE_DICT` when running `modal deploy`. Both variants of one project share the Dict on purpose.
 

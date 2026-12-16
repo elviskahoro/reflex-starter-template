@@ -5,9 +5,9 @@
 """Browser check that Reflex state survives moving to a different Vercel instance.
 
 Loads deployment A, clicks "Run demo", copies the browser's session storage (which holds
-the Reflex client token) to deployment B (a different deployment, so a cold instance with
-empty memory but the same Blob store), loads B and expects "Request #1 processed" to be
-restored from Vercel Blob with no response of status 400 or above. Preview deployments
+the Reflex client token) to deployment B (a different deployment, so a cold instance
+with empty memory but the same Blob store), loads B and expects "Request #1 processed"
+to be restored (from Blob or Runtime Cache) with no response of status 400 or above. Preview deployments
 sit behind Deployment Protection, so pass a bypass secret (``--bypass`` or
 ``VERCEL_BYPASS``). Needs Google Chrome (``--chrome``).
 
@@ -73,10 +73,11 @@ def main() -> int:
         page_b = ctx.new_page()
         page_b.on("response", record)
         if not args.control:
-            page_b.add_init_script(
-                "(() => { const s = %s; for (const k in s) sessionStorage.setItem(k, s[k]); })()"
-                % json.dumps(storage),
+            script = (
+                f"const s = {json.dumps(storage)};"
+                " for (const k in s) sessionStorage.setItem(k, s[k]);"
             )
+            page_b.add_init_script(script)
         page_b.goto(_open(args.url_b, args.bypass), timeout=120_000)
         try:
             page_b.get_by_text(MARKER).wait_for(
@@ -88,7 +89,8 @@ def main() -> int:
             restored = False
         browser.close()
 
-    print("B (other deployment): state restored" if restored else "B: state NOT restored")  # noqa: T201
+    verdict = "restored" if restored else "NOT restored"
+    print(f"B (other deployment): state {verdict}")  # noqa: T201
     print("responses >= 400:", failed)  # noqa: T201
     if args.control:  # a visitor without A's token must start empty
         return 1 if restored else 0

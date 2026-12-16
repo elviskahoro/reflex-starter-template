@@ -10,15 +10,16 @@ from typing import TYPE_CHECKING
 
 import pytest
 import reflex as rx
+from reflex.istate.manager.token import BaseStateToken
 from vercel_dict.reflex_state import (
     PREFIX,
     BlobInfo,
     DirectoryBlobStore,
+    MemoryStateCache,
     StateManagerVercelBlob,
     VercelBlobStore,
     blob_store_from_env,
 )
-from reflex.istate.manager.token import BaseStateToken
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -321,7 +322,8 @@ def test_concurrent_instances_are_last_writer_wins(tmp_path: Path) -> None:
     first, second, final = asyncio.run(scenario())
     assert (first, second) == (2, 2)  # each saw the same base
     assert final == 2  # two bumps, one survives
-    # Newest version wins and nothing is corrupted: a single readable blob per state remains.
+    # Newest version wins and nothing is corrupted: a single readable blob per state
+    # remains.
 
 
 def test_sequential_instances_do_not_lose_updates(tmp_path: Path) -> None:
@@ -340,9 +342,7 @@ def test_sequential_instances_do_not_lose_updates(tmp_path: Path) -> None:
 
 
 def test_cache_can_serve_a_stale_snapshot_until_ttl(tmp_path: Path) -> None:
-    """A save on an instance without the cache leaves the shared entry stale; Blob is fresh."""
-    from vercel_dict.reflex_state import MemoryStateCache
-
+    """A save on an instance without the cache leaves the shared entry stale."""
     store = DirectoryBlobStore(tmp_path)
     cache = MemoryStateCache()
 

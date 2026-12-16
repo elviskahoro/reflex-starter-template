@@ -149,11 +149,14 @@ export MODAL_TOKEN_SECRET="$(infisical secrets get MODAL_TOKEN_SECRET --token "$
 
 Then `uv run --with "modal>=1.6.3" modal deploy deploy/modal/<variant>.py`.
 
-## Custom domain on Modal (no Team plan)
+## Custom domain on Modal (pick by plan)
 
-`deploy/modal/deploy_cloudflare_front.py <host>` deploys the proxy and fronts it with a
-Cloudflare Worker; needs `CLOUDFLARE_API_TOKEN` (not in Infisical yet; ask the user).
-Details in `deploy/modal/README.md`.
+Three paths, chosen by plan: **A** Modal native `custom_domains=` (Modal Team), **B**
+Cloudflare Worker (any Cloudflare plan, verified), **C** Cloudflare Origin Rule Host
+override (Cloudflare Enterprise only; the API rejects it on Free/Pro/Business). Table,
+decision steps and commands: `deploy/modal/README.md`, "Custom domain: pick a path".
+Path B: `deploy/modal/deploy_cloudflare_front.py <host>`; needs `CLOUDFLARE_API_TOKEN`
+(not in Infisical yet; ask the user). Never print it.
 
 ## Conventions
 

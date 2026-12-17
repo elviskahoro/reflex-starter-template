@@ -25,6 +25,4 @@ Validate without Docker: `npx wrangler deploy --dry-run --containers-rollout=non
 
 `forma.pkl` declares the same Worker and container with the formae Cloudflare plugin (steps in its header). The image still needs `wrangler containers push`. Untested until the plugin PR is released.
 
-Verified: the forma evaluates and applies, creating the Worker and the container application. Gaps found:
-the plugin does not yet enable the Worker's `workers.dev` route (requests returned Cloudflare error 1042),
-there is no published plugin schema package to put in a `PklProject` yet, and `formae` 0.91 has no `--watch` flag.
+Verified end to end (RWX, plugin from PR #27): apply created the Worker and container, `/ping` on workers.dev returned `pong`, and `formae destroy` removed both. Remaining gaps: no published plugin schema package to put in a `PklProject` yet, and the image build/push stays on `wrangler`.

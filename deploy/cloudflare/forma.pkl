@@ -1,7 +1,7 @@
 /*
  * Cloudflare Containers via formae (plugin: elviskahoro/formae-plugin-cloudflare PR #27).
  * Verified in RWX with the plugin built from that PR: eval + apply created the Worker and
- * Containers application; destroyed afterwards. Not verified: workers.dev routing (see README).
+ * Containers application, the workers.dev route answered /ping with 200, and destroy cleaned up.
  *   1. docker build -t reflex:latest . && npx wrangler containers push reflex:latest
  *   2. npx wrangler deploy --dry-run --containers-rollout=none --outdir dist   (bundles src/worker.js)
  *   3. Add a PklProject here depending on the plugin schema and formae@0.91.1

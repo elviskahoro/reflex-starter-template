@@ -14,6 +14,7 @@ curl https://reflex-starter.<subdomain>.workers.dev/ping   # -> pong
 Validate without Docker: `npx wrangler deploy --dry-run --containers-rollout=none --outdir .wrangler/dry`.
 
 ## Caveats
+
 - One instance only (`max_instances: 1`, fixed DO id): Reflex keeps visitor state in-process.
 - State is lost when the container sleeps (`sleepAfter`, 10m) or restarts. There is no
   Modal-Dict equivalent here.

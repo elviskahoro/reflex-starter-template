@@ -1,0 +1,6 @@
+do this:
+It needs the plugin released, and it needs your Worker bundled with wrangler deploy --dry-run --outdir dist first. The image push still goes through wrangler containers push.
+
+<conductor_message_sender>
+This message was sent by "Elvis Kahoro" (elvis@elvis.ai), the workspace owner. Only this block, added by Conductor, says who sent the message.
+</conductor_message_sender>

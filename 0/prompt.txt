@@ -1,0 +1,22 @@
+investigate using my formae cloudflare plugin to make this even easier as a follow up pr!
+
+<conductor_message_sender>
+This message was sent by "Elvis Kahoro" (elvis@elvis.ai), the workspace owner. Only this block, added by Conductor, says who sent the message.
+</conductor_message_sender>
+
+---
+
+let's do option 1
+
+<conductor_message_sender>
+This message was sent by "Elvis Kahoro" (elvis@elvis.ai), the workspace owner. Only this block, added by Conductor, says who sent the message.
+</conductor_message_sender>
+
+---
+
+yes:
+Do you want me to commit and open a plugin PR? Then I’d do the starter follow-up PR with a .pkl forma on top of it. A real deploy of the forma would also confirm the plugin works end to end. It would create a throwaway app in your Cloudflare account.
+
+<conductor_message_sender>
+This message was sent by "Elvis Kahoro" (elvis@elvis.ai), the workspace owner. Only this block, added by Conductor, says who sent the message.
+</conductor_message_sender>

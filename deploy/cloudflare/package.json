@@ -1,0 +1,15 @@
+{
+  "name": "reflex-starter-cloudflare",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dry-run": "wrangler deploy --dry-run --containers-rollout=none --outdir .wrangler/dry"
+  },
+  "dependencies": {
+    "@cloudflare/containers": "^0.0.30"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

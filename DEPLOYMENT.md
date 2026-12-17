@@ -99,3 +99,5 @@ Same rule as Modal (see `deploy/modal/README.md`, "Backend URL"): Reflex bakes
 Caddy on one origin, so no variable is needed. Set `REFLEX_API_URL` at export time only
 when the backend is on a different origin or the page is not https. Vercel
 (`scripts/vercel_build.py`) sets it per deployment as an explicit safeguard.
+
+Cloudflare Containers: see `deploy/cloudflare/README.md`.

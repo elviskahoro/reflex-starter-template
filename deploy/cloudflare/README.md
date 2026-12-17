@@ -1,0 +1,22 @@
+# Deploying to Cloudflare Containers
+
+Runs the repo `Dockerfile` (Caddy + Reflex backend, port 3000) as a Cloudflare Container,
+fronted by a Worker (`src/worker.js`) that routes all traffic to one instance.
+
+```bash
+cd deploy/cloudflare
+npm install
+export CLOUDFLARE_API_TOKEN=...   # never print it
+npx wrangler deploy               # builds the image: needs Docker running
+curl https://reflex-starter.<subdomain>.workers.dev/ping   # -> pong
+```
+
+Validate without Docker: `npx wrangler deploy --dry-run --containers-rollout=none --outdir .wrangler/dry`.
+
+## Caveats
+
+- One instance only (`max_instances: 1`, fixed DO id): Reflex keeps visitor state in-process.
+- State is lost when the container sleeps (`sleepAfter`, 10m) or restarts. There is no
+  Modal-Dict equivalent here.
+- Cold start takes several seconds.
+- Custom domains: add a route/custom domain to the Worker in `wrangler.jsonc`.

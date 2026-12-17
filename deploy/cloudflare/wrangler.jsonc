@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "reflex-starter",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-04-01",
+  "containers": [
+    {
+      "class_name": "ReflexApp",
+      "image": "../../Dockerfile",
+      "image_build_context": "../..",
+      "max_instances": 1,
+      "instance_type": "standard-1"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "class_name": "ReflexApp", "name": "REFLEX_APP" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ReflexApp"] }]
+}

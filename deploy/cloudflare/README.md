@@ -20,3 +20,7 @@ Validate without Docker: `npx wrangler deploy --dry-run --containers-rollout=non
   Modal-Dict equivalent here.
 - Cold start takes several seconds.
 - Custom domains: add a route/custom domain to the Worker in `wrangler.jsonc`.
+
+## Alternative: formae
+
+`forma.pkl` declares the same Worker and container with the formae Cloudflare plugin (steps in its header). The image still needs `wrangler containers push`. Untested until the plugin PR is released.

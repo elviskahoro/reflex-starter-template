@@ -1,0 +1,45 @@
+/*
+ * Cloudflare Containers via formae (plugin: elviskahoro/formae-plugin-cloudflare).
+ * Untested end to end: needs plugin PR #27 released. Steps:
+ *   1. npx wrangler containers push <image>        (builds + pushes; needs Docker)
+ *   2. npx wrangler deploy --dry-run --outdir dist  (bundles src/worker.js)
+ *   3. export CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... \
+ *            CONTAINER_IMAGE=registry.cloudflare.com/<account>/<name>@sha256:...
+ *   4. formae apply --mode reconcile --watch deploy/cloudflare/forma.pkl
+ */
+amends "@formae/forma.pkl"
+
+import "@formae/formae.pkl"
+import "@cloudflare/core/cloudflare.pkl"
+
+local accountId = read("env:CLOUDFLARE_ACCOUNT_ID")
+local image = read("env:CONTAINER_IMAGE")
+
+forma {
+  new formae.Stack { label = "reflex-starter"; description = "Reflex starter on Cloudflare Containers" }
+
+  new formae.Target {
+    label = "cloudflare"
+    namespace = "NET"
+    config = new cloudflare.Config { accountId = accountId }
+  }
+
+  local worker = new cloudflare.WorkersScript {
+    label = "worker"
+    name = "reflex-starter"
+    compatibilityDate = "2025-04-01"
+    content = read("file:./dist/worker.js").text
+    durableObjects = new Listing { new cloudflare.DurableObjectBinding { name = "REFLEX_APP"; className = "ReflexApp" } }
+    newSqliteClasses = new Listing { "ReflexApp" }
+    containerClasses = new Listing { "ReflexApp" }
+  }
+  worker
+
+  new cloudflare.ContainersApplication {
+    label = "app"
+    name = "reflex-starter-reflexapp"
+    image = image
+    maxInstances = 1
+    durableObjectNamespaceId = worker.res.durableObjectNamespaceId
+  }
+}

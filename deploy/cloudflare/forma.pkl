@@ -14,6 +14,8 @@ import "@cloudflare/core/cloudflare.pkl"
 
 local accountId = read("env:CLOUDFLARE_ACCOUNT_ID")
 local image = read("env:CONTAINER_IMAGE")
+// Override to deploy a second copy (e.g. a test) next to the live app.
+local appName = read?("env:APP_NAME") ?? "reflex-starter"
 
 forma {
   new formae.Stack { label = "reflex-starter"; description = "Reflex starter on Cloudflare Containers" }
@@ -26,7 +28,7 @@ forma {
 
   local worker = new cloudflare.WorkersScript {
     label = "worker"
-    name = "reflex-starter"
+    name = appName
     compatibilityDate = "2025-04-01"
     content = read("file:./dist/worker.js").text
     durableObjects = new Listing { new cloudflare.DurableObjectBinding { name = "REFLEX_APP"; className = "ReflexApp" } }
@@ -37,7 +39,7 @@ forma {
 
   new cloudflare.ContainersApplication {
     label = "app"
-    name = "reflex-starter-reflexapp"
+    name = "\(appName)-reflexapp"
     image = image
     maxInstances = 1
     durableObjectNamespaceId = worker.res.durableObjectNamespaceId

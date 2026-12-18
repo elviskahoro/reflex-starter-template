@@ -253,14 +253,14 @@ The Reflex package is `web/`. If renaming to e.g. `myapp`:
 
 ## 9. Troubleshooting
 
-| Symptom | Likely cause | Fix |
-| --- | --- | --- |
-| Build OOM on Railway | Free tier has ~512MB; Next.js build can exceed it | Upgrade plan; the Dockerfile already pre-builds + discards `.web` to minimize runtime memory |
-| `/ping` works, page loads, but button does nothing | Caddy not proxying `/_event/*`, or backend not running | `railway logs`; verify `entrypoint.sh` started both processes; check `Caddyfile` `@backend_routes` block |
-| `502 Bad Gateway` on first request after deploy | Backend still warming up (first request triggers state init) | Wait 30–60s; healthcheck has `start-period=10s` but cold start can be longer |
-| `reflex: command not found` in container | uv sync failed or `.venv/bin` not used | Confirm `uv sync --frozen --no-dev` succeeded in the build logs; entrypoint uses `.venv/bin/reflex` explicitly |
-| Submodule `symlink/` empty | Cloned without `--recurse-submodules` | `git submodule update --init --recursive` |
-| Watermark reappears | `rxconfig.py` was edited or overridden | Restore `show_built_with_reflex=False` |
+| Symptom                                            | Likely cause                                                 | Fix                                                                                                            |
+| -------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Build OOM on Railway                               | Free tier has ~512MB; Next.js build can exceed it            | Upgrade plan; the Dockerfile already pre-builds + discards `.web` to minimize runtime memory                   |
+| `/ping` works, page loads, but button does nothing | Caddy not proxying `/_event/*`, or backend not running       | `railway logs`; verify `entrypoint.sh` started both processes; check `Caddyfile` `@backend_routes` block       |
+| `502 Bad Gateway` on first request after deploy    | Backend still warming up (first request triggers state init) | Wait 30–60s; healthcheck has `start-period=10s` but cold start can be longer                                   |
+| `reflex: command not found` in container           | uv sync failed or `.venv/bin` not used                       | Confirm `uv sync --frozen --no-dev` succeeded in the build logs; entrypoint uses `.venv/bin/reflex` explicitly |
+| Submodule `symlink/` empty                         | Cloned without `--recurse-submodules`                        | `git submodule update --init --recursive`                                                                      |
+| Watermark reappears                                | `rxconfig.py` was edited or overridden                       | Restore `show_built_with_reflex=False`                                                                         |
 
 For a deeper dive into Railway-specific failure modes, see [`DEPLOYMENT.md`](./DEPLOYMENT.md).
 

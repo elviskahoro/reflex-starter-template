@@ -4,6 +4,7 @@ The starter signs users in with [WorkOS AuthKit](https://workos.com/docs/authkit
 verification in Python. There is no frontend SDK. Free up to 1M monthly active users.
 
 ## Set up (5 minutes)
+
 1. Create a WorkOS account and use the **staging** environment. Copy the API key and client id.
 2. In the dashboard, register for **Redirects**: `http://localhost:8000/auth/callback` (and your deployed origin + `/auth/callback`),
    and for **Sign-out redirect**: `http://localhost:8000/logged-out` (and your deployed origin + `/logged-out`). Unregistered URIs fail silently.
@@ -11,12 +12,14 @@ verification in Python. There is no frontend SDK. Free up to 1M monthly active u
 4. Run the app and open `/account`.
 
 ## How it works
+
 - `web/auth.py`: `Identity`, `identity_from_headers` (reads the `wos-session` cookie from the websocket handshake), login/callback/logout helpers.
 - `app.py`: adds `/auth/login`, `/auth/callback`, `/auth/logout`, `/logged-out` to the Vercel entrypoint. Plain `reflex run` returns 404 for `/auth/*`;
   use the Vercel entrypoint (or deploy) to test the full flow.
 - `web/pages/account/`: sign-in/out buttons and a "Load server-verified identity" action.
 
 ## Traps (all hit while building this)
+
 - Reflex's client router swallows `<a href="/auth/...">` (404). Navigate with `rx.call_script("window.location.assign('/auth/login')")`.
 - Sign-out must end the hosted AuthKit session (`get_logout_url(session_id, return_to=...)`); clearing only the cookie leaves the user signed in.
 - `authenticate_with_session_cookie(...).user` is a dict, not an object.
@@ -25,6 +28,7 @@ verification in Python. There is no frontend SDK. Free up to 1M monthly active u
 - Unverified password users cannot sign in (`email_verification_required`); GitHub sign-ins can arrive with an unverified email.
 
 ## For agents (machine credentials)
+
 - **M2M:** create an M2M application and client secret (`client.connect.create_m2m_application`, `create_application_client_secret`), then request a token with
   `grant_type=client_credentials` at `https://<authkit-domain>/oauth2/token` (the AuthKit domain is the host of `verification_uri` from
   `POST /user_management/authorize/device`). Verify the JWT offline against `https://api.workos.com/sso/jwks/<client_id>`. Scopes must exist as environment permissions first.
@@ -33,4 +37,5 @@ verification in Python. There is no frontend SDK. Free up to 1M monthly active u
 - **Revocation:** deleting an org API key takes effect immediately.
 
 ## Tests
+
 `uv run pytest tests/test_auth.py` (offline, no keys needed).

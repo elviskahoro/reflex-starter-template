@@ -158,6 +158,32 @@ decision steps and commands: `deploy/modal/README.md`, "Custom domain: pick a pa
 Path B: `deploy/modal/deploy_cloudflare_front.py <host>`; needs `CLOUDFLARE_API_TOKEN`
 (not in Infisical yet; ask the user). Never print it.
 
+## Auth (WorkOS or Clerk)
+
+Full guide: `AUTH.md`. How it fits together:
+
+- `AUTH_PROVIDER` (`workos` default, or `clerk`) is read once at import in
+  `web/components/auth/__init__.py`. Set it before `reflex run` / `reflex export`;
+  the Clerk frontend is baked into the export. An unknown value raises.
+- Pages import only from `web.components.auth` (`Identity`,
+  `identity_from_cookie_header`, `routes`, `PROVIDER`, `clerk_react`). Never import
+  `workos.py` or `clerk.py` directly: tach interfaces forbid it. A new provider is a new
+  module there plus a branch in `__init__.py`.
+- `web/pages/account/` renders `/account` and `/logged-out` per provider;
+  `AccountState.load` reads the session cookie from the websocket handshake headers
+  and verifies it on the server. Never trust identity from client state.
+- The auth routes (`/auth/login`, `/auth/callback`, `/auth/logout`) are registered in
+  `app.py` (Vercel entrypoint), so plain `reflex run` returns 404 for them.
+- WorkOS needs `WORKOS_API_KEY`, `WORKOS_CLIENT_ID`, `WORKOS_COOKIE_PASSWORD` (a Fernet
+  key). Clerk needs `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`. Values live in the
+  environment, never in git; ask the user for keys and never print them.
+- Server-route links need full-page navigation (`rx.call_script("window.location.assign(...)")`);
+  Reflex's client router 404s plain `<a href="/auth/...">`.
+- Offline tests: `tests/test_auth.py` (no keys). Live sign-in needs provider keys and a
+  browser; say so rather than claiming it was tested.
+- Agent credentials (machine tokens, user-scoped tokens, audit events): `AUTH.md`,
+  "For agents".
+
 ## Conventions
 
 - Layers are `web.web` -> `web.pages.*` -> `web.components.*`, enforced by

@@ -187,7 +187,7 @@ visibility = ["web.pages.index", "web.pages.bombadil", "tests"]
 path = "web.components.auth"
 layer = "components"
 depends_on = []
-depends_on_external = ["workos", "starlette"]
+depends_on_external = ["workos", "starlette", "clerk_backend_api", "reflex"]
 visibility = ["web.pages.account", "tests"]
 
 # Vendored native primitives (https://github.com/elviskahoro/native).
@@ -247,7 +247,13 @@ exclusive = true
 
 [[interfaces]]
 from = ['web\.components\.auth']
-expose = ["Identity", "identity_from_cookie_header", "routes"]
+expose = [
+  "PROVIDER",
+  "Identity",
+  "clerk_react",
+  "identity_from_cookie_header",
+  "routes",
+]
 visibility = ["web.pages.account", "tests"]
 exclusive = true
 

@@ -2,13 +2,14 @@
 # Run Bombadil against the /bombadil fixtures.
 #   bombadil/run.sh healthy            expect no violations
 #   bombadil/run.sh index              the real index page (/); expect no violations
+#   bombadil/run.sh account          the signed-out /account page; expect no violations
 #   bombadil/run.sh <bug>              expect a violation (counter|notifications|form|leak)
 # Env: ORIGIN (default http://localhost:3000),
 #      OUT (default $RWX_ARTIFACTS or bombadil-output),
 #      TIME_LIMIT (default 1m), ATTEMPTS (bug modes, default 3), SHRINK=1 to also shrink a caught bug's trace,
 #      BOMBADIL_ARGS (extra flags, default "--headless --no-sandbox").
 set -uo pipefail
-mode="${1:?usage: run.sh healthy|index|counter|notifications|form|leak}"
+mode="${1:?usage: run.sh healthy|index|account|counter|notifications|form|leak}"
 origin="${ORIGIN:-http://localhost:3000}"
 out="${OUT:-${RWX_ARTIFACTS:-bombadil-output}}"
 limit="${TIME_LIMIT:-1m}"
@@ -19,6 +20,12 @@ spec=bombadil/specification.ts
 if [[ ${mode} == healthy ]]; then
 	bombadil browser test "${extra[@]}" --output-path="${out}/healthy" \
 		--output-path-overwrite --time-limit="${limit}" "${origin}/bombadil/" "${spec}"
+	exit $?
+fi
+
+if [[ ${mode} == account ]]; then
+	bombadil browser test "${extra[@]}" --output-path="${out}/account" \
+		--output-path-overwrite --time-limit="${limit}" "${origin}/account/" bombadil/specification-account.ts
 	exit $?
 fi
 

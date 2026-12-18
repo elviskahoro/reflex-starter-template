@@ -125,7 +125,7 @@ visibility = []
 [[modules]]
 path = "web.web"
 layer = "entrypoints"
-depends_on = ["web.pages.index", "web.pages.bombadil"]
+depends_on = ["web.pages.index", "web.pages.bombadil", "web.pages.account"]
 depends_on_external = ["reflex"]
 # `tests` imports the app to enumerate compiled page imports.
 visibility = ["tests"]
@@ -152,6 +152,14 @@ depends_on_external = ["reflex"]
 # symbol at runtime; the smoke net drives it at import time.
 visibility = ["web.web", "tests"]
 
+# WorkOS AuthKit account page (see docs/AUTH.md).
+[[modules]]
+path = "web.pages.account"
+layer = "pages"
+depends_on = ["web.components.auth"]
+depends_on_external = ["reflex"]
+visibility = ["web.web", "tests"]
+
 [[modules]]
 path = "web.pages.bombadil"
 layer = "pages"
@@ -173,6 +181,14 @@ layer = "components"
 depends_on = ["web.components.core", "web.components.ui"]
 depends_on_external = ["reflex"]
 visibility = ["web.pages.index", "web.pages.bombadil", "tests"]
+
+# WorkOS AuthKit session helpers and Starlette routes (registered in app.py).
+[[modules]]
+path = "web.components.auth"
+layer = "components"
+depends_on = []
+depends_on_external = ["workos", "starlette"]
+visibility = ["web.pages.account", "tests"]
 
 # Vendored native primitives (https://github.com/elviskahoro/native).
 [[modules]]
@@ -224,6 +240,18 @@ visibility = ["tests"]
 exclusive = true
 
 [[interfaces]]
+from = ['web\.pages\.account']
+expose = ["page", "logged_out_page", "AccountState"]
+visibility = ["web.web", "tests"]
+exclusive = true
+
+[[interfaces]]
+from = ['web\.components\.auth']
+expose = ["Identity", "identity_from_cookie_header", "routes"]
+visibility = ["web.pages.account", "tests"]
+exclusive = true
+
+[[interfaces]]
 from = ['web\.pages\.bombadil']
 expose = ["page", "BombadilState"]
 visibility = ["web.web", "tests"]
@@ -272,6 +300,7 @@ depends_on = [
   "web.pages.index",
   "web.pages.bombadil",
   "web.components.agent",
+  "web.components.auth",
   "web.web",
 ]
 depends_on_external = ["reflex"]

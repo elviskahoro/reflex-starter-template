@@ -85,6 +85,8 @@ uv run reflex --version    # should print a 0.8.x version
 
 ---
 
+> **Auth:** the starter ships WorkOS AuthKit sign-in at `/account`. Setup, traps and agent (M2M) credentials: [`AUTH.md`](AUTH.md).
+
 ## 5. Run locally (development)
 
 ```bash

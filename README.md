@@ -25,6 +25,7 @@ The split-process model (Caddy + backend, supervised by `entrypoint.sh`) is what
 .
 ├── Caddyfile              # Caddy config: static + reverse proxy to backend
 ├── Dockerfile             # Alpine + Python 3.11 + Node + Caddy; pre-builds frontend
+├── AUTH.md                # WorkOS / Clerk setup, traps, agent credentials
 ├── DEPLOYMENT.md          # Railway-specific notes (kept for reference)
 ├── README.md              # This file
 ├── assets/                # favicon, globals.css (native theme tokens), llms.txt
@@ -40,8 +41,10 @@ The split-process model (Caddy + backend, supervised by `entrypoint.sh`) is what
     ├── components/
     │   ├── ui/            # Vendored native primitives (button, card, tabs, message, ...)
     │   ├── core/          # Native `cn` helper and HugeIcon wrapper
-    │   └── agent/         # Agent-facing blocks (prompt_block, tool_call, command_block)
+    │   ├── agent/         # Agent-facing blocks (prompt_block, tool_call, command_block)
+    │   └── auth/          # AUTH_PROVIDER switch: workos.py | clerk.py (+ clerk_react.py), identity.py
     └── pages/
+        ├── account/       # /account and /logged-out for the chosen provider (AccountState)
         └── index/
             ├── __init__.py
             └── page.py    # IndexState + page() component

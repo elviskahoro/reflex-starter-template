@@ -13,7 +13,6 @@ Fernet key; arbitrary 32+ character strings fail) and optionally
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
 from http.cookies import SimpleCookie
 from typing import TYPE_CHECKING
 
@@ -21,6 +20,8 @@ from starlette.responses import RedirectResponse
 from starlette.routing import Route
 from workos import WorkOSClient
 from workos.session import seal_session_from_auth_response
+
+from .identity import Identity
 
 if TYPE_CHECKING:
     from starlette.requests import Request
@@ -46,16 +47,6 @@ def _origin(request: Request) -> str:
     if configured:
         return configured.removesuffix(CALLBACK_PATH)
     return str(request.base_url).rstrip("/")
-
-
-@dataclass(frozen=True)
-class Identity:
-    """The signed-in user as read from the sealed session cookie."""
-
-    user_id: str
-    email: str
-    name: str
-    organization_id: str
 
 
 def identity_from_cookie_header(cookie_header: str) -> Identity | None:

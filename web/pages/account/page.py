@@ -1,14 +1,16 @@
-"""Account page: shows the WorkOS AuthKit user with sign-in / sign-out buttons."""
+"""Account page for the selected auth provider (WorkOS AuthKit or Clerk)."""
 
 from __future__ import annotations
 
+import os
+
 import reflex as rx
 
-from web.components.auth import identity_from_cookie_header
+from web.components.auth import PROVIDER, clerk_react, identity_from_cookie_header
 
 
 class AccountState(rx.State):
-    """Signed-in identity, loaded from the sealed cookie on the server."""
+    """Signed-in identity, verified on the server from the session cookie."""
 
     signed_in: bool = False
     email: str = ""
@@ -40,8 +42,8 @@ class AccountState(rx.State):
         self.organization_id = who.organization_id if who else ""
 
 
-def page() -> rx.Component:
-    """Render the account page."""
+def _workos_view() -> rx.Component:
+    """Hosted AuthKit sign-in: server routes, full-page navigation."""
     return rx.el.main(
         rx.el.h1("Account (WorkOS AuthKit)", class_name="text-2xl font-semibold"),
         rx.cond(
@@ -67,3 +69,50 @@ def page() -> rx.Component:
         ),
         class_name="mx-auto max-w-xl space-y-4 p-8",
     )
+
+
+def _clerk_view() -> rx.Component:
+    """Clerk sign-in: React components from clerk-js, server-side verification."""
+    if clerk_react is None:  # pragma: no cover - guarded by PROVIDER
+        msg = "Clerk components are unavailable unless AUTH_PROVIDER=clerk"
+        raise RuntimeError(msg)
+    clerk = clerk_react
+    return clerk.clerk_provider(
+        rx.el.main(
+            rx.el.h1("Account (Clerk)", class_name="text-2xl font-semibold"),
+            clerk.signed_out(
+                clerk.sign_in_button(
+                    rx.el.button("Sign in", class_name="underline"),
+                    mode="modal",
+                ),
+            ),
+            clerk.signed_in(
+                clerk.user_button(),
+                clerk.sign_out_button(
+                    rx.el.button("Sign out", class_name="underline", id="sign-out"),
+                    redirect_url="/logged-out",
+                ),
+                clerk.organization_switcher(),
+                rx.el.button(
+                    "Load server-verified identity",
+                    on_click=AccountState.load,
+                    id="load",
+                ),
+            ),
+            rx.cond(
+                AccountState.signed_in,
+                rx.el.div(
+                    rx.el.p("Server verified: ", AccountState.email, id="who"),
+                    rx.el.p("Name: ", AccountState.name),
+                    rx.el.p("Organization: ", AccountState.organization_id),
+                ),
+            ),
+            class_name="mx-auto max-w-xl space-y-4 p-8",
+        ),
+        publishable_key=os.environ.get("CLERK_PUBLISHABLE_KEY", ""),
+    )
+
+
+def page() -> rx.Component:
+    """Render the account page for the provider chosen by ``AUTH_PROVIDER``."""
+    return _clerk_view() if PROVIDER == "clerk" else _workos_view()

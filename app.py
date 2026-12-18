@@ -71,6 +71,11 @@ if not os.environ.get("REDIS_URL") and (_store := blob_store_from_env()) is not 
         ),
     )
 
+from web.components.auth import routes as auth_routes  # noqa: E402
+
+if reflex_app._api is not None:  # pyright: ignore[reportPrivateUsage]
+    reflex_app._api.routes.extend(auth_routes())  # pyright: ignore[reportPrivateUsage]
+
 # Serve the exported frontend from the same Function, after Reflex's own routes
 # (/ping, /_event, /_upload), the way Reflex's single-port mode does.
 _dist = Path(__file__).parent / "frontend_dist"

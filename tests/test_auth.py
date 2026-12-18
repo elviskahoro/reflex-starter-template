@@ -18,3 +18,8 @@ def test_no_cookie_is_signed_out() -> None:
     """Missing or unrelated cookies never reach the network."""
     assert identity_from_cookie_header("") is None
     assert identity_from_cookie_header("other=1") is None
+
+
+def test_bad_cookie_is_signed_out() -> None:
+    """A tampered cookie (or missing config) means signed out, not a crash."""
+    assert identity_from_cookie_header("wos-session=garbage") is None

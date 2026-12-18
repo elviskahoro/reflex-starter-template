@@ -65,10 +65,13 @@ def identity_from_cookie_header(cookie_header: str) -> Identity | None:
     morsel = jar.get(COOKIE)
     if morsel is None:
         return None
-    result = _client().user_management.authenticate_with_session_cookie(
-        session_data=morsel.value,
-        cookie_password=_password(),
-    )
+    try:
+        result = _client().user_management.authenticate_with_session_cookie(
+            session_data=morsel.value,
+            cookie_password=_password(),
+        )
+    except Exception:  # noqa: BLE001  # a tampered or stale cookie means signed out
+        return None
     if not getattr(result, "authenticated", False):
         return None
     user = getattr(result, "user", None) or {}
@@ -99,7 +102,10 @@ async def callback(request: Request) -> RedirectResponse:
     code = request.query_params.get("code")
     if not code:
         return RedirectResponse("/account?error=missing_code")
-    auth = _client().user_management.authenticate_with_code(code=code)
+    try:
+        auth = _client().user_management.authenticate_with_code(code=code)
+    except Exception:  # noqa: BLE001  # expired or reused codes must not 500
+        return RedirectResponse("/account?error=auth_failed")
     sealed = seal_session_from_auth_response(
         access_token=auth.access_token,
         refresh_token=auth.refresh_token,

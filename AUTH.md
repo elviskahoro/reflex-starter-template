@@ -8,13 +8,14 @@ verification in Python. There is no frontend SDK. Free up to 1M monthly active u
 1. Create a WorkOS account and use the **staging** environment. Copy the API key and client id.
 2. In the dashboard, register for **Redirects**: `http://localhost:8000/auth/callback` (and your deployed origin + `/auth/callback`),
    and for **Sign-out redirect**: `http://localhost:8000/logged-out` (and your deployed origin + `/logged-out`). Unregistered URIs fail silently.
-3. `cp .env.example .env` and fill in the three values. `WORKOS_COOKIE_PASSWORD` must be a Fernet key (command in `.env.example`); an arbitrary string fails.
-4. Run the app and open `/account`.
+3. In production also set `WORKOS_REDIRECT_URI`, so redirect origins never come from the request `Host` header.
+4. `cp .env.example .env` and fill in the three values. `WORKOS_COOKIE_PASSWORD` must be a Fernet key (command in `.env.example`); an arbitrary string fails.
+5. Run the app and open `/account`.
 
 ## How it works
 
-- `web/auth.py`: `Identity`, `identity_from_headers` (reads the `wos-session` cookie from the websocket handshake), login/callback/logout helpers.
-- `app.py`: adds `/auth/login`, `/auth/callback`, `/auth/logout`, `/logged-out` to the Vercel entrypoint. Plain `reflex run` returns 404 for `/auth/*`;
+- `web/components/auth/session.py`: `Identity`, `identity_from_cookie_header` (reads the `wos-session` cookie from the websocket handshake), login/callback/logout helpers.
+- `app.py`: adds `/auth/login`, `/auth/callback`, `/auth/logout` to the Vercel entrypoint. Plain `reflex run` returns 404 for `/auth/*`;
   use the Vercel entrypoint (or deploy) to test the full flow.
 - `web/pages/account/`: sign-in/out buttons and a "Load server-verified identity" action.
 
@@ -39,3 +40,7 @@ verification in Python. There is no frontend SDK. Free up to 1M monthly active u
 ## Tests
 
 `uv run pytest tests/test_auth.py` (offline, no keys needed).
+
+## Bombadil
+
+`bombadil/run.sh account` explores `/account` signed out (no keys needed) and checks that the sign-in button shows and no identity leaks. The `/auth/*` routes live in `app.py`, so the check does not click Sign in.

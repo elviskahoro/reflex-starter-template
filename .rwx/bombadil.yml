@@ -182,6 +182,30 @@ tasks:
       PYTHONUNBUFFERED: "1"
       TIME_LIMIT: 2m
 
+  - key: bombadil-account
+    use: [build, chrome-install, bombadil-install]
+    filter:
+      - .venv/**
+      - bombadil/**
+      - web/**
+      - assets/**
+      - app.py
+      - rxconfig.py
+      - pyproject.toml
+      - uv.lock
+      - reflex.lock
+      - package.json
+      - package-lock.json
+      - Caddyfile
+      - .rwx/bombadil.yml
+    timeout: 20m
+    run: |
+      bombadil/serve.sh
+      bombadil/run.sh account
+    env:
+      PYTHONUNBUFFERED: "1"
+      TIME_LIMIT: 2m
+
   - key: bombadil-bug-counter
     use: [build, chrome-install, bombadil-install]
     filter:

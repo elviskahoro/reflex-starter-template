@@ -137,7 +137,8 @@ async def logout(request: Request) -> RedirectResponse:
             session_id = getattr(result, "session_id", None)
             if getattr(result, "authenticated", False) and session_id:
                 target = users.get_logout_url(
-                    session_id=session_id, return_to=return_to,
+                    session_id=session_id,
+                    return_to=return_to,
                 )
         except Exception:  # noqa: BLE001  # a bad or expired cookie still logs out locally
             target = return_to

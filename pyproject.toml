@@ -7,6 +7,8 @@ dependencies = [
   "clerk-backend-api>=7.2.0",
   "workos>=10.9.0",
   "reflex==0.10.1",
+  "statsig-ai>=0.0.1b11,<0.1",              # beta-only on PyPI (0.0.1b11 at time of writing)
+  "statsig-python-core==0.26.1b2612190203", # beta-only on PyPI (see statsig-ai above)
   "reflex-components-core==0.10.1",
   "vercel>=0.5",
   "vercel-dict>=0.1.1",

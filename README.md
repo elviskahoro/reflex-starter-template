@@ -42,7 +42,8 @@ The split-process model (Caddy + backend, supervised by `entrypoint.sh`) is what
     │   ├── ui/            # Vendored native primitives (button, card, tabs, message, ...)
     │   ├── core/          # Native `cn` helper and HugeIcon wrapper
     │   ├── agent/         # Agent-facing blocks (prompt_block, tool_call, command_block)
-    │   └── auth/          # AUTH_PROVIDER switch: workos.py | clerk.py (+ clerk_react.py), identity.py
+    │   ├── auth/          # AUTH_PROVIDER switch: workos.py | clerk.py (+ clerk_react.py), identity.py
+    │   └── statsig/       # Example Statsig server client (not wired in; see client.py)
     └── pages/
         ├── account/       # /account and /logged-out for the chosen provider (AccountState)
         └── index/

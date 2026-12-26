@@ -190,6 +190,14 @@ depends_on = []
 depends_on_external = ["workos", "starlette", "clerk_backend_api", "reflex"]
 visibility = ["web.pages.account", "tests"]
 
+# Example Statsig server client (not wired into any page); see web/components/statsig/.
+[[modules]]
+path = "web.components.statsig"
+layer = "components"
+depends_on = []
+depends_on_external = ["statsig_python_core", "statsig_ai"]
+visibility = ["tests"]
+
 # Vendored native primitives (https://github.com/elviskahoro/native).
 [[modules]]
 path = "web.components.ui"
@@ -258,6 +266,12 @@ visibility = ["web.pages.account", "tests"]
 exclusive = true
 
 [[interfaces]]
+from = ['web\.components\.statsig']
+expose = ["get_client", "log_event"]
+visibility = ["tests"]
+exclusive = true
+
+[[interfaces]]
 from = ['web\.pages\.bombadil']
 expose = ["page", "BombadilState"]
 visibility = ["web.web", "tests"]
@@ -307,6 +321,7 @@ depends_on = [
   "web.pages.bombadil",
   "web.components.agent",
   "web.components.auth",
+  "web.components.statsig",
   "web.web",
 ]
 depends_on_external = ["reflex"]

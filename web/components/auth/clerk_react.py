@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import reflex as rx
 
-LIB = "@clerk/react@6.22.2"
+LIB = "@clerk/react@6.22.4"
 
 
 class _Clerk(rx.Component):

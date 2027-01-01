@@ -63,10 +63,7 @@ def test_clerk_missing_secret_fails_closed() -> None:
 
 def test_clerk_page_gates_on_publishable_key_only() -> None:
     """The export-time branch needs the publishable key, never the secret."""
-    code = (
-        "from web.pages.account.page import page;"
-        "assert page() is not None"
-    )
+    code = "from web.pages.account.page import page;assert page() is not None"
     base = {**os.environ, "AUTH_PROVIDER": "clerk"}
     base.pop("CLERK_SECRET_KEY", None)
     # Both with and without the publishable key the page renders (the

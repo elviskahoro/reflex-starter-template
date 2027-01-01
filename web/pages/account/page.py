@@ -71,11 +71,39 @@ def _workos_view() -> rx.Component:
     )
 
 
+CLERK_PUBLISHABLE_ENV = "CLERK_PUBLISHABLE_KEY"
+
+
+def _clerk_not_configured() -> rx.Component:
+    """Fail-closed notice when the export was built without a publishable key."""
+    return rx.el.main(
+        rx.el.h1("Account (Clerk)", class_name="text-2xl font-semibold"),
+        rx.el.p(
+            f"This deployment was built without {CLERK_PUBLISHABLE_ENV} "
+            "in its build environment, so the login page cannot render. "
+            "Set it at build time (see AUTH.md), keep CLERK_SECRET_KEY in "
+            "the runtime secret only, and enable a sign-in method in the "
+            "Clerk dashboard.",
+            class_name="max-w-xl text-muted-foreground",
+        ),
+        class_name="mx-auto max-w-xl space-y-4 p-8",
+    )
+
+
 def _clerk_view() -> rx.Component:
-    """Clerk sign-in: React components from clerk-js, server-side verification."""
+    """Clerk sign-in: React components from clerk-js, server-side verification.
+
+    Compile-time gate on the publishable key alone: ``reflex export`` runs
+    ``page()`` at image build time, where the secret key must never be
+    present. At runtime the backend re-runs this with the runtime secret's
+    env, and server verification reads ``CLERK_SECRET_KEY`` there.
+    """
     if clerk_react is None:  # pragma: no cover - guarded by PROVIDER
         msg = "Clerk components are unavailable unless AUTH_PROVIDER=clerk"
         raise RuntimeError(msg)
+    publishable_key = os.environ.get(CLERK_PUBLISHABLE_ENV) or None
+    if publishable_key is None:
+        return _clerk_not_configured()
     clerk = clerk_react
     return clerk.clerk_provider(
         rx.el.main(
@@ -109,7 +137,7 @@ def _clerk_view() -> rx.Component:
             ),
             class_name="mx-auto max-w-xl space-y-4 p-8",
         ),
-        publishable_key=os.environ.get("CLERK_PUBLISHABLE_KEY", ""),
+        publishable_key=publishable_key,
     )
 
 

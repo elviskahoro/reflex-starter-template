@@ -22,6 +22,7 @@ from __future__ import annotations
 import ast
 import http
 import os
+import shlex
 import subprocess
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -103,7 +104,20 @@ image = (
     .run_commands(
         "cd /app && uv export --frozen --no-dev --no-hashes --no-emit-project"
         " -o /tmp/req.txt && uv pip install --system -r /tmp/req.txt",
-        "cd /app && reflex init && reflex export --frontend-only",
+    )
+    # AUTH_PROVIDER and the publishable key must be in the export layer's own
+    # shell environment: the image-level .env() below lands after this layer
+    # and is invisible to `reflex export`, and run_commands(env=) did not
+    # reach the build either (verified in deploy logs). Inlining in the
+    # command also keys the layer cache on the values. The publishable key
+    # is public by design (it ships in the frontend bundle); the secret key
+    # stays runtime-only in the Modal secret, never the build env.
+    .run_commands(
+        "export AUTH_PROVIDER="
+        + shlex.quote(os.environ.get("AUTH_PROVIDER", "workos"))
+        + " CLERK_PUBLISHABLE_KEY="
+        + shlex.quote(os.environ.get("CLERK_PUBLISHABLE_KEY", ""))
+        + "; cd /app && reflex init && reflex export --frontend-only",
         "mkdir -p /srv && unzip -q /app/frontend.zip -d /srv && rm /app/frontend.zip",
         "mkdir -p /app/.web/backend",
     )
@@ -117,6 +131,15 @@ image = (
     .env(
         {
             "REFLEX_ENV": "prod",
+            "AUTH_PROVIDER": os.environ.get("AUTH_PROVIDER", "workos"),
+            # Public by design: baked into the exported frontend by
+            # `reflex export` at image build time (see the export layer
+            # above), so the build env must carry it. The secret key
+            # stays runtime-only in the Modal secret.
+            "CLERK_PUBLISHABLE_KEY": os.environ.get(
+                "CLERK_PUBLISHABLE_KEY",
+                "",
+            ),
             "PYTHONUNBUFFERED": "1",
             # Visitor state is kept in this Modal Dict (see modal_state.py).
             # Unset to use memory.

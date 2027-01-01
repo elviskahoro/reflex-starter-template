@@ -62,6 +62,7 @@ Evidence behind this table is in the bristol-ventures comparison notes; rerun th
 1. Create a Clerk application and copy the publishable and secret keys. `AUTH_PROVIDER=clerk`, `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`.
 2. Optional: `CLERK_AUTHORIZED_PARTIES` (comma-separated origins) to pin the token's `azp`.
 3. Run the app and open `/account`. Sign-in is Clerk's modal; the "Load server-verified identity" button verifies the `__session` cookie on the server.
+4. Deploys: `CLERK_PUBLISHABLE_KEY` is a **build-time** value (public by design; `reflex export` bakes the account page's Clerk branch from it) and `CLERK_SECRET_KEY` is **runtime-only** (Modal secret / server env; it must never be in the export build env). Both Modal variants in `deploy/modal/` inline the publishable key (and `AUTH_PROVIDER`) into the export layer's shell env — see the traps below. Keep `CLERK_SECRET_KEY` out of every image-build and CI-export env.
 
 ### Clerk traps
 
@@ -71,6 +72,11 @@ Evidence behind this table is in the bristol-ventures comparison notes; rerun th
 - Organization claims (`org_id`) appear in the session only when an organization is active.
 - Production instances require a domain you own. Dev instances do not enforce paid-plan gates, so free-plan limits are not exercised until production.
 - `jwt_templates.create` in the Python SDK drops custom `claims`; use the REST API.
+- The publishable key must be in the **export layer's own shell environment**. `page()` runs at `reflex export` (image build) time, so the gate is the publishable key alone; the secret key is read again at runtime. Modal's image-level `.env()` lands after the export layer and is invisible to the build, and `run_commands(env=)` did not reach it either (verified in deploy logs) — inline `export CLERK_PUBLISHABLE_KEY=<value>` in the command (also keys the layer cache on the value). Both Modal variants here do this; a key set only in the runtime secret bakes the "not configured" branch forever.
+- CI must compile the Clerk branch deterministically: `.rwx/frontend.yml` sets `AUTH_PROVIDER=clerk` plus well-formed dummy keys (`pk_test_` encodes `clerk.example.com$`). Without them the drift check exports the WorkOS branch and commits a `reflex.lock` with no `@clerk/react` — the first real Clerk export then drifts. The dummies never reach a deploy.
+- Commit `reflex.lock/package.json` in exactly the form the build writes: the drift check compares lockfile text byte-for-byte, so reformatting it (pretty-printing a minified file, or vice versa — both seen in the wild) fails drift with the JSON content unchanged. Regenerate with `scripts/check_frontend.py` under the pinned bun and commit its output as-is.
+- A missing `CLERK_SECRET_KEY` at runtime fails closed (signed out), never raises — a misconfigured deployment renders signed-out instead of crashing page load.
+- Clerk webhooks: capture them through an intermediary that retains payloads for replay (e.g. Hookdeck in front of your endpoint, signed), and log only the event `type` and object id. Payloads carry email addresses and metadata; never log bodies, and don't create tickets from them.
 - M2M tokens create fine but `verify` returned 404 in our tests, and a revoked API key still verified for 10+ seconds. Do not rely on either for agent credentials without re-testing.
 
 ## Bombadil

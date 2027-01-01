@@ -4,8 +4,12 @@ clerk-js (see ``clerk_react.py``) signs the user in and sets the ``__session``
 cookie on this origin. The Reflex state reads it from the websocket handshake
 headers and verifies it here with ``clerk-backend-api``.
 
-Env: ``CLERK_SECRET_KEY`` (server), ``CLERK_PUBLISHABLE_KEY`` (baked into the
-export) and optionally ``CLERK_AUTHORIZED_PARTIES`` (comma-separated origins).
+Env: ``CLERK_SECRET_KEY`` (server, runtime only — never present at export
+build time), ``CLERK_PUBLISHABLE_KEY`` (public, baked into the export) and
+optionally ``CLERK_AUTHORIZED_PARTIES`` (comma-separated origins).
+
+A missing secret key fails closed (returns None) instead of raising, so a
+misconfigured deployment renders signed-out rather than crashing page load.
 """
 
 from __future__ import annotations
@@ -29,7 +33,9 @@ def identity_from_cookie_header(cookie_header: str) -> Identity | None:
     """Return the signed-in user from a raw Cookie header, or None."""
     if "__session=" not in (cookie_header or ""):
         return None
-    secret = os.environ["CLERK_SECRET_KEY"]
+    secret = os.environ.get("CLERK_SECRET_KEY") or None
+    if secret is None:
+        return None
     parties = [
         p for p in os.environ.get("CLERK_AUTHORIZED_PARTIES", "").split(",") if p
     ] or None

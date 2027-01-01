@@ -80,3 +80,12 @@ tasks:
       uv run python scripts/check_frontend.py
     env:
       PYTHONUNBUFFERED: "1"
+      # Compile the Clerk branch deterministically (pk encodes
+      # clerk.example.com$): auth selection and the publishable key are
+      # baked at export time, and the drift check compares lockfiles, so
+      # the build must not depend on the runner's env. Without this the
+      # committed reflex.lock ships without @clerk/react. The secret key
+      # is never used client-side; neither dummy reaches a deploy.
+      AUTH_PROVIDER: "clerk"
+      CLERK_PUBLISHABLE_KEY: "pk_test_Y2xlcmsuZXhhbXBsZS5jb20k"
+      CLERK_SECRET_KEY: "sk_test_example"
